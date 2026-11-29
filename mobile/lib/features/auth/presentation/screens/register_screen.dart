@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../shared/widgets/app_background.dart';
 import '../../../../core/utils/auth_validators.dart';
 import '../../../../core/utils/redirect_utils.dart';
 import '../../data/repositories/auth_gate_repository.dart';
@@ -196,7 +197,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final isNetworkError = _serverErrorBanner == AppStrings.authErrNetwork;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -206,8 +207,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               )
             : null,
       ),
-      body: SafeArea(
-        child: Center(
+      body: AppBackground(
+        intensity: AppBackgroundIntensity.strong,
+        child: SafeArea(
+          child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: AutofillGroup(
@@ -474,6 +477,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       height: 48,
                       child: FilledButton(
                         key: const ValueKey('register_submit_button'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                        ),
                         onPressed: _isSubmitting ? null : _handleRegister,
                         child: _isSubmitting
                             ? SizedBox(
@@ -487,8 +496,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             : const Text(
                                 AppStrings.registerButton,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
+                                  height: 1.35,
                                 ),
                               ),
                       ),
@@ -534,6 +544,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

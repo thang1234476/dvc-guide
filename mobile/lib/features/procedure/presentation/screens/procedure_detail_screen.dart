@@ -16,6 +16,8 @@ import 'package:dvc_guide_mobile/shared/widgets/info_row.dart';
 import 'package:dvc_guide_mobile/shared/widgets/section_card.dart';
 import 'package:dvc_guide_mobile/shared/widgets/skeleton_loading.dart';
 import 'package:dvc_guide_mobile/shared/widgets/status_chip.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_background.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
 import '../viewmodels/procedure_detail_viewmodel.dart';
 
 class ProcedureDetailScreen extends ConsumerStatefulWidget {
@@ -222,6 +224,8 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
             onPressed: () => context.go(AppRoutes.myCaseDetailPath(newCase.id)),
           ),
           duration: const Duration(seconds: 4),
+          // Flutter mới: SnackBar có action mặc định KHÔNG tự tắt, phải đặt persist: false
+          persist: false,
         ),
       );
     }
@@ -229,7 +233,6 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final state = ref.watch(procedureDetailViewModelProvider(widget.id));
     final notifier = ref.read(procedureDetailViewModelProvider(widget.id).notifier);
 
@@ -268,8 +271,8 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     return DefaultTabController(
       length: 5,
       child: Scaffold(
-        backgroundColor: theme.colorScheme.surface,
-        appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        appBar: AppHeader(
           title: Text(
             p.ten,
             maxLines: 1,
@@ -282,7 +285,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
                   : AppStrings.favoriteTooltipAdd,
               icon: Icon(
                 _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: _isFavorite ? AppColors.error : null,
+                color: _isFavorite ? const Color(0xFFFBDAD5) : Colors.white,
               ),
               onPressed: () async {
                 final nowFav = await ref.read(favoritesRepositoryProvider).toggle(widget.id);
@@ -295,6 +298,9 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
           bottom: const TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
+            labelColor: Colors.white,
+            unselectedLabelColor: Color(0xCCFFFFFF),
+            indicatorColor: Colors.white,
             tabs: [
               Tab(text: AppStrings.tabOverview),
               Tab(text: AppStrings.tabDossier),
@@ -304,50 +310,27 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
             ],
           ),
         ),
-        body: Column(
-          children: [
-            // Disclaimer Banner at top of page
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 16,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      AppStrings.mockDataDisclaimer,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                ],
+        body: AppBackground(
+          intensity: AppBackgroundIntensity.subtle,
+          child: Column(
+            children: [
+              // Tab Views
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _buildOverviewTab(context, p, casesForProcedure),
+                    _buildDossierTab(context, p, state, notifier),
+                    _buildStepsTab(context, p, state, notifier),
+                    _buildFeesAndTimelineTab(context, p),
+                    _buildLegalBasisTab(context, p),
+                  ],
+                ),
               ),
-            ),
 
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _buildOverviewTab(context, p, casesForProcedure),
-                  _buildDossierTab(context, p, state, notifier),
-                  _buildStepsTab(context, p, state, notifier),
-                  _buildFeesAndTimelineTab(context, p),
-                  _buildLegalBasisTab(context, p),
-                ],
-              ),
-            ),
-
-            // Sticky Bottom Action Bar
-            _buildBottomActionBar(context, ref, p, state.selectedTruongHopId),
-          ],
+              // Sticky Bottom Action Bar
+              _buildBottomActionBar(context, ref, p, state.selectedTruongHopId),
+            ],
+          ),
         ),
       ),
     );
@@ -358,7 +341,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     final theme = Theme.of(context);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -384,7 +367,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   p.ten,
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -392,7 +375,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
                   ),
                 ),
                 if (p.linhVuc.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 6,
                     children: p.linhVuc
@@ -586,7 +569,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
             : AppStrings.defaultCaseQuestion);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -616,23 +599,23 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer.withAlpha(120),
+                  color: AppColors.infoBannerBackground,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: theme.colorScheme.secondary.withAlpha(80)),
+                  border: Border.all(color: AppColors.goldBorder.withAlpha(120)),
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.help_outline_rounded,
                       size: 20,
-                      color: theme.colorScheme.secondary,
+                      color: AppColors.goldText,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         AppStrings.selectCaseNoteDetail,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSecondaryContainer,
+                          color: AppColors.goldText,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -798,13 +781,13 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
       ..sort((a, b) => a.thuTu.compareTo(b.thuTu));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Column(
         children: [
           // Segmented Button for step methods
           if (availableMethods.length > 1)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: SegmentedButton<HinhThucBuoc>(
                 segments: availableMethods.map((m) {
                   return ButtonSegment<HinhThucBuoc>(
@@ -925,7 +908,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Column(
         children: p.hinhThucNop.map((ht) {
           final timelineStr = InfoRow.formatTimeline(
@@ -1061,7 +1044,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
       itemCount: p.vanBan.length,
       itemBuilder: (context, index) {
         final vb = p.vanBan[index];
@@ -1179,9 +1162,15 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
                   isAdded ? AppStrings.addedToMyCases : AppStrings.addToMyCases,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
             ),
@@ -1191,14 +1180,20 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
                 onPressed: () {
                   context.go(AppRoutes.chat, extra: p.maThuTuc);
                 },
-                icon: const Icon(Icons.smart_toy_rounded),
+                icon: const Icon(Icons.smart_toy_rounded, size: 20),
                 label: const Text(
                   AppStrings.askAiAboutThis,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 48),
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
             ),

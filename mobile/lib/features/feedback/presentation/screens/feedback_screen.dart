@@ -80,7 +80,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final contentLength = _contentController.text.trim().length;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(AppStrings.feedbackScreenTitle),
         elevation: 0,
@@ -120,7 +120,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   });
                 },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
 
               // Ô nội dung 10 - 1000 ký tự có đếm chữ
               TextField(

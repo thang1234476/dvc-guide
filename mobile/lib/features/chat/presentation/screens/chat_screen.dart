@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dvc_guide_mobile/app/router/app_router.dart';
+import 'package:dvc_guide_mobile/app/theme/app_colors.dart';
 import 'package:dvc_guide_mobile/core/constants/app_strings.dart';
 import 'package:dvc_guide_mobile/shared/enums/procedure_enums.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_background.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
 import '../viewmodels/chat_viewmodel.dart';
 import '../widgets/chat_message_item.dart';
 import '../widgets/typing_indicator.dart';
@@ -227,10 +230,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final hasUserMessages = state.messages.any((m) => m.vaiTro == VaiTroTinNhan.user);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
+      backgroundColor: Colors.transparent,
+      appBar: AppHeader(
         title: const Text(AppStrings.aiAssistantTitle),
-        elevation: 0,
         actions: [
           IconButton(
             key: const ValueKey('chat_history_button'),
@@ -251,22 +253,29 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Active Context Procedure Chip (if present)
-            if (state.maThuTucContext != null)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: theme.colorScheme.secondaryContainer.withAlpha(120),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.folder_open_outlined,
-                      size: 18,
-                      color: theme.colorScheme.secondary,
+      body: AppBackground(
+        intensity: AppBackgroundIntensity.subtle,
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Active Context Procedure Chip (if present)
+              if (state.maThuTucContext != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.infoBannerBackground,
+                    border: Border(
+                      bottom: BorderSide(color: AppColors.goldBorder.withAlpha(100)),
                     ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.folder_open_outlined,
+                        size: 18,
+                        color: AppColors.goldText,
+                      ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -376,38 +385,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
             ),
 
-            // Fixed AI Disclaimer Banner
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              color: theme.colorScheme.surfaceContainerHighest.withAlpha(80),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 14,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${AppStrings.aiDisclaimerNotice} • ${AppStrings.mockDataDisclaimer}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
             // Input Bar
             _buildInputBar(context, state, notifier),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildSuggestedQuestions(
     BuildContext context,
@@ -452,17 +437,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: 6,
+            runSpacing: 6,
             children: questions.map((q) {
               return ActionChip(
-                label: Text(q),
-                backgroundColor: theme.colorScheme.surfaceContainerLow,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                label: Text(
+                  q,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.35,
+                  ),
+                ),
+                backgroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                  side: const BorderSide(color: AppColors.outline),
                 ),
                 onPressed: () {
                   _textController.text = q;
@@ -526,7 +522,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final canSend = _textController.text.trim().isNotEmpty && !state.isTyping;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(
@@ -557,11 +553,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 filled: true,
                 fillColor: theme.colorScheme.surfaceContainerLow,
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+                  horizontal: 14,
+                  vertical: 8,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(22),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -570,7 +566,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           const SizedBox(width: 8),
           IconButton.filled(
             tooltip: AppStrings.sendAction,
-            icon: const Icon(Icons.send_rounded),
+            icon: const Icon(Icons.send_rounded, size: 20),
             onPressed: canSend
                 ? () {
                     final text = _textController.text.trim();
@@ -580,7 +576,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   }
                 : null,
             style: IconButton.styleFrom(
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(40, 40),
             ),
           ),
         ],

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
@@ -17,6 +18,11 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Query("select max(m.id) from Message m where m.hoiThoaiId = :conversationId")
     Long latestId(String conversationId);
+
+    /** Mỗi dòng: [hoiThoaiId, số tin nhắn, id tin nhắn mới nhất]. */
+    @Query("select m.hoiThoaiId, count(m), max(m.id) from Message m "
+            + "where m.hoiThoaiId in :ids group by m.hoiThoaiId")
+    List<Object[]> statsByConversation(Collection<String> ids);
 
     boolean existsByIdAndHoiThoaiIdAndVaiTro(long id, String conversationId, MessageRole role);
 }

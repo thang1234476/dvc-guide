@@ -162,8 +162,8 @@ class ChatMessageItem extends ConsumerWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.78,
         ),
@@ -209,25 +209,25 @@ class ChatMessageItem extends ConsumerWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        padding: const EdgeInsets.all(14),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.88,
         ),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
+          color: AppColors.infoBannerBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
+          border: Border.all(color: AppColors.goldBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.search_off_rounded,
                   size: 20,
-                  color: AppColors.warning,
+                  color: AppColors.goldText,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -235,7 +235,7 @@ class ChatMessageItem extends ConsumerWidget {
                     AppStrings.gateCardTitle,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.warning,
+                      color: AppColors.goldText,
                     ),
                   ),
                 ),
@@ -262,7 +262,7 @@ class ChatMessageItem extends ConsumerWidget {
                 minimumSize: const Size(double.infinity, 48),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
             _buildFeedbackButtons(context),
           ],
         ),
@@ -277,8 +277,8 @@ class ChatMessageItem extends ConsumerWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        padding: const EdgeInsets.all(14),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.88,
         ),
@@ -335,8 +335,8 @@ class ChatMessageItem extends ConsumerWidget {
       child: GestureDetector(
         onLongPress: () => _showDebugInfo(context),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          padding: const EdgeInsets.all(14),
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width * 0.85,
           ),
@@ -356,8 +356,9 @@ class ChatMessageItem extends ConsumerWidget {
               SelectableText(
                 message.noiDung,
                 style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 13,
                   color: theme.colorScheme.onSurface,
-                  height: 1.45,
+                  height: 1.35,
                 ),
               ),
 
@@ -367,18 +368,19 @@ class ChatMessageItem extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.warning.withAlpha(25),
+                    color: AppColors.infoBannerBackground,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.goldBorder.withAlpha(120)),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.warning),
+                      const Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.goldText),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           AppStrings.modelDisclaimer,
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.warning,
+                            color: AppColors.goldText,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -390,9 +392,9 @@ class ChatMessageItem extends ConsumerWidget {
 
               // Citations list (from nguonTrichDan)
               if (message.nguonTrichDan.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                const Divider(height: 1),
                 const SizedBox(height: 8),
+                const Divider(height: 1),
+                const SizedBox(height: 6),
                 Text(
                   AppStrings.citationsLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -408,12 +410,12 @@ class ChatMessageItem extends ConsumerWidget {
                     return _buildCitationChip(context, ref, maThuTuc);
                   }).toList(),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 _buildViewFullAndFormButtons(context, ref, message.nguonTrichDan.first),
               ],
 
-              // Helpful Feedback buttons (OutlinedButtons >= 48dp)
-              const SizedBox(height: 12),
+              // Helpful Feedback buttons
+              const SizedBox(height: 6),
               _buildFeedbackButtons(context),
             ],
           ),
@@ -427,7 +429,7 @@ class ChatMessageItem extends ConsumerWidget {
 
     return Wrap(
       spacing: 8,
-      runSpacing: 8,
+      runSpacing: 6,
       children: [
         OutlinedButton.icon(
           onPressed: () => onToggleFeedback(true),
@@ -435,7 +437,7 @@ class ChatMessageItem extends ConsumerWidget {
             feedbackValue == true
                 ? Icons.thumb_up_rounded
                 : Icons.thumb_up_outlined,
-            size: 18,
+            size: 15,
             color: feedbackValue == true
                 ? theme.colorScheme.primary
                 : theme.colorScheme.onSurfaceVariant,
@@ -443,6 +445,8 @@ class ChatMessageItem extends ConsumerWidget {
           label: Text(
             AppStrings.feedbackHelpful,
             style: TextStyle(
+              fontSize: 12,
+              height: 1.3,
               color: feedbackValue == true
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurface,
@@ -450,7 +454,10 @@ class ChatMessageItem extends ConsumerWidget {
             ),
           ),
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
+            minimumSize: const Size(0, 30),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
             side: BorderSide(
               color: feedbackValue == true
                   ? theme.colorScheme.primary
@@ -471,7 +478,7 @@ class ChatMessageItem extends ConsumerWidget {
             feedbackValue == false
                 ? Icons.thumb_down_rounded
                 : Icons.thumb_down_outlined,
-            size: 18,
+            size: 15,
             color: feedbackValue == false
                 ? theme.colorScheme.error
                 : theme.colorScheme.onSurfaceVariant,
@@ -479,6 +486,8 @@ class ChatMessageItem extends ConsumerWidget {
           label: Text(
             AppStrings.feedbackNotCorrect,
             style: TextStyle(
+              fontSize: 12,
+              height: 1.3,
               color: feedbackValue == false
                   ? theme.colorScheme.error
                   : theme.colorScheme.onSurface,
@@ -486,7 +495,10 @@ class ChatMessageItem extends ConsumerWidget {
             ),
           ),
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
+            minimumSize: const Size(0, 30),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
             side: BorderSide(
               color: feedbackValue == false
                   ? theme.colorScheme.error
@@ -551,10 +563,14 @@ class ChatMessageItem extends ConsumerWidget {
                   onPressed: (!isLoading && procedure != null)
                       ? () => context.push(AppRoutes.procedureDetailPath(procedure.id))
                       : null,
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text(AppStrings.viewFullProcedure),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: const Text(
+                    AppStrings.viewFullProcedure,
+                    style: TextStyle(fontSize: 13, height: 1.3),
+                  ),
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   ),
                 ),
                 if (realFormUrl != null)

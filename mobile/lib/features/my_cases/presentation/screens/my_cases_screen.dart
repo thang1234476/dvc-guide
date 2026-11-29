@@ -11,6 +11,7 @@ import 'package:dvc_guide_mobile/shared/widgets/error_widget.dart';
 import 'package:dvc_guide_mobile/shared/widgets/section_card.dart';
 import 'package:dvc_guide_mobile/shared/widgets/skeleton_loading.dart';
 import 'package:dvc_guide_mobile/shared/widgets/status_chip.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
 import '../viewmodels/my_cases_viewmodel.dart';
 
 class MyCasesScreen extends ConsumerWidget {
@@ -79,13 +80,12 @@ class MyCasesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final state = ref.watch(myCasesViewModelProvider);
     final notifier = ref.read(myCasesViewModelProvider.notifier);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(title: const Text(AppStrings.myCasesTitle), elevation: 0),
+      backgroundColor: Colors.transparent,
+      appBar: const AppHeader(title: Text(AppStrings.myCasesTitle)),
       body: SafeArea(
         child: state.isLoading
             ? ListView.builder(
@@ -159,7 +159,7 @@ class MyCasesScreen extends ConsumerWidget {
       key: Key(caseItem.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
           color: theme.colorScheme.error,
           borderRadius: BorderRadius.circular(14),
@@ -176,7 +176,7 @@ class MyCasesScreen extends ConsumerWidget {
         notifier.deleteCase(caseItem, index, context);
       },
       child: SectionCard(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         onTap: () => context.push(AppRoutes.myCaseDetailPath(caseItem.id)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -12,6 +12,9 @@ import 'package:dvc_guide_mobile/shared/widgets/error_widget.dart';
 import 'package:dvc_guide_mobile/shared/widgets/section_card.dart';
 import 'package:dvc_guide_mobile/shared/widgets/skeleton_loading.dart';
 import 'package:dvc_guide_mobile/shared/widgets/status_chip.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_background.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
+import 'package:dvc_guide_mobile/app/theme/app_colors.dart';
 
 class MyCaseCheckScreen extends ConsumerStatefulWidget {
   final String id;
@@ -450,8 +453,8 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
         : 0.0;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
+      backgroundColor: Colors.transparent,
+      appBar: AppHeader(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -460,11 +463,12 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
               AppStrings.checkPapersTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.white),
             ),
             Text(
               caseItem.tenHoSo,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: Colors.white.withValues(alpha: 0.9),
                 fontWeight: FontWeight.normal,
               ),
               maxLines: 1,
@@ -473,8 +477,10 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
           ],
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body: AppBackground(
+        intensity: AppBackgroundIntensity.subtle,
+        child: SafeArea(
+          child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -484,7 +490,7 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
 
               // ── 2. Thẻ tổng hợp tiến độ & thống kê ────────────────────────
               SectionCard(
-                margin: const EdgeInsets.all(16),
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -496,8 +502,8 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
                             context,
                             label: AppStrings.readyCountLabel,
                             count: daCoCount,
-                            color: theme.colorScheme.primary,
-                            bgColor: theme.colorScheme.primaryContainer,
+                            color: AppColors.success,
+                            bgColor: AppColors.successContainer,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -506,8 +512,8 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
                             context,
                             label: AppStrings.missingCountLabel,
                             count: chuaCoCount,
-                            color: theme.colorScheme.error,
-                            bgColor: theme.colorScheme.errorContainer,
+                            color: AppColors.error,
+                            bgColor: AppColors.primaryContainer,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -516,8 +522,8 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
                             context,
                             label: AppStrings.unknownCountLabel,
                             count: chuaRoCount,
-                            color: theme.colorScheme.onSurfaceVariant,
-                            bgColor: theme.colorScheme.surfaceContainerHighest,
+                            color: AppColors.info,
+                            bgColor: AppColors.infoContainer,
                           ),
                         ),
                       ],
@@ -560,27 +566,26 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest
-                            .withAlpha(120),
+                        color: AppColors.infoBannerBackground,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: theme.colorScheme.outlineVariant,
+                          color: AppColors.goldBorder.withAlpha(120),
                         ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.info_outline,
                             size: 16,
-                            color: theme.colorScheme.onSurfaceVariant,
+                            color: AppColors.goldText,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               AppStrings.preparationDisclaimer,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                                color: AppColors.goldText,
                                 fontStyle: FontStyle.italic,
                                 height: 1.35,
                               ),
@@ -694,8 +699,9 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildStatBox(
     BuildContext context, {
@@ -706,16 +712,16 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
   }) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         children: [
           Text(
             '$count',
-            style: theme.textTheme.titleMedium?.copyWith(
+            style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: color,
             ),
@@ -726,6 +732,7 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
             style: theme.textTheme.labelSmall?.copyWith(
               color: color,
               fontWeight: FontWeight.w600,
+              fontSize: 10.5,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

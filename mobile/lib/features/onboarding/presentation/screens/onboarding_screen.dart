@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/routing/entry_route_resolver.dart';
+import '../../../../shared/widgets/app_background.dart';
 import '../../../auth/data/repositories/auth_gate_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_controller.dart';
 import '../../data/repositories/onboarding_repository.dart';
@@ -93,9 +94,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: Stack(
+      backgroundColor: Colors.transparent,
+      body: AppBackground(
+        intensity: AppBackgroundIntensity.strong,
+        child: SafeArea(
+          child: Stack(
           children: [
             // ── Page content ─────────────────────────────────────────────────
             PageView.builder(
@@ -165,7 +168,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   // Next / Start button
                   SizedBox(
                     width: double.infinity,
-                    height: 52,
+                    height: 48,
                     child: FilledButton(
                       onPressed: _nextPage,
                       child: Text(
@@ -201,8 +204,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 // ── Page data model ───────────────────────────────────────────────────────────

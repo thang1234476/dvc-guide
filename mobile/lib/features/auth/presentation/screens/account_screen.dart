@@ -12,6 +12,7 @@ import '../../../../shared/widgets/dia_phuong_picker_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../viewmodels/auth_controller.dart';
 import '../viewmodels/auth_state.dart';
+import '../../../../app/theme/app_colors.dart';
 
 final diaPhuongListProvider = FutureProvider<List<DiaPhuong>>((ref) {
   final repo = ref.watch(authRepositoryProvider);
@@ -241,7 +242,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     }
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text(AppStrings.accountTitle), elevation: 0),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -252,25 +253,25 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               if (!authState.isAuthenticated) ...[
                 // ── Guest View ─────────────────────────────────────────────
                 _buildGuestCard(context, theme),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
               ] else ...[
                 // ── Authenticated User View ────────────────────────────────
                 _buildUserProfileHeader(context, theme, authState.user!),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 _buildEditProfileSection(
                   context,
                   theme,
                   currentDiaPhuong,
                   diaPhuongList,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 _buildChangePasswordSection(context, theme),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
               ],
 
               // ── Theme Selection ──────────────────────────────────────────
               _buildThemeSection(context, theme, currentThemeMode),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
 
               // ── Logout & Danger Zone (if authenticated) ──────────────────
               if (authState.isAuthenticated) ...[
@@ -278,19 +279,26 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   height: 48,
                   child: OutlinedButton.icon(
                     key: const ValueKey('account_logout_button'),
-                    icon: Icon(Icons.logout, color: theme.colorScheme.error),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
+                    ),
+                    icon: Icon(Icons.logout, color: theme.colorScheme.error, size: 20),
                     label: Text(
                       AppStrings.logoutButton,
                       style: TextStyle(
                         color: theme.colorScheme.error,
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 14,
+                        height: 1.35,
                       ),
                     ),
                     onPressed: _confirmLogout,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 _buildDangerZone(context, theme, authState.user!.email),
               ],
             ],
@@ -306,9 +314,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer.withAlpha(90),
+        color: theme.brightness == Brightness.dark ? AppColors.cardDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.primary.withAlpha(60)),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,7 +366,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     onPressed: () => context.push(AppRoutes.login),
                     child: const Text(
                       AppStrings.loginButton,
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        height: 1.35,
+                      ),
                     ),
                   ),
                 ),
@@ -372,7 +384,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     onPressed: () => context.push(AppRoutes.register),
                     child: const Text(
                       AppStrings.registerButton,
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        height: 1.35,
+                      ),
                     ),
                   ),
                 ),
@@ -398,19 +414,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
+        color: theme.brightness == Brightness.dark ? AppColors.cardDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            radius: 32,
+            radius: 26,
             backgroundColor: theme.colorScheme.primaryContainer,
             child: Text(
               firstLetter,
               style: TextStyle(
-                fontSize: 26,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onPrimaryContainer,
               ),
@@ -656,7 +672,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       )
                     : const Text(
                         AppStrings.changePasswordButton,
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          height: 1.35,
+                        ),
                       ),
               ),
             ),
@@ -730,7 +750,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer.withAlpha(50),
+        color: theme.brightness == Brightness.dark ? const Color(0xFF381A16) : AppColors.errorContainer,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.error.withAlpha(120)),
       ),
@@ -763,7 +783,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               onPressed: () => _showDeleteAccountDialog(email),
               child: const Text(
                 AppStrings.deleteAccountButton,
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  height: 1.35,
+                ),
               ),
             ),
           ),

@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utils/vietnamese_utils.dart';
-import '../../data/models/chat_models.dart';
-import '../../data/repositories/conversation_store_provider.dart';
+import '../../../../core/error/app_exception.dart';
+import '../../../../shared/widgets/error_widget.dart';
+import '../../data/models/conversation_summary.dart';
+import '../../data/repositories/conversation_repository_provider.dart';
 import '../viewmodels/chat_viewmodel.dart';
 
 class ChatHistoryScreen extends ConsumerStatefulWidget {
@@ -17,7 +19,8 @@ class ChatHistoryScreen extends ConsumerStatefulWidget {
 
 class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
   final TextEditingController _searchController = TextEditingController();
-  List<ChatConversation> _conversations = [];
+  List<ConversationSummary> _conversations = [];
+  String? _error;
   bool _isLoading = true;
   String _searchQuery = '';
 
@@ -38,15 +41,29 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     super.dispose();
   }
 
+  String _errorText(Object e) =>
+      e is AppException ? e.message : e.toString().replaceFirst('Exception: ', '');
+
   Future<void> _loadConversations() async {
-    setState(() => _isLoading = true);
-    final store = ref.read(conversationStoreProvider);
-    final list = await store.getConversations();
-    if (mounted) {
-      setState(() {
-        _conversations = list;
-        _isLoading = false;
-      });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final list = await ref.read(conversationRepositoryProvider).getConversations();
+      if (mounted) {
+        setState(() {
+          _conversations = list;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = _errorText(e);
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -68,28 +85,45 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     }
   }
 
-  Future<void> _deleteItem(ChatConversation conv, int index) async {
-    final store = ref.read(conversationStoreProvider);
-    await store.deleteConversation(conv.id);
+  /// Server không có API khôi phục, nên chỉ gỡ khỏi danh sách trước và chỉ xóa thật
+  /// trên server khi thanh thông báo đóng mà người dùng không bấm "Hoàn tác".
+  Future<void> _deleteItem(ConversationSummary conv, int index) async {
+    final repo = ref.read(conversationRepositoryProvider);
     setState(() {
       _conversations.removeWhere((c) => c.id == conv.id);
     });
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    final controller = messenger.showSnackBar(
       SnackBar(
         content: const Text(AppStrings.chatDeleted),
         duration: const Duration(seconds: 4),
+        persist: false,
         action: SnackBarAction(
           label: AppStrings.undoAction,
-          onPressed: () async {
-            await store.restoreConversation(conv, index);
-            await _loadConversations();
+          onPressed: () {
+            if (!mounted) return;
+            setState(() {
+              final at = index.clamp(0, _conversations.length);
+              _conversations.insert(at, conv);
+            });
           },
         ),
       ),
     );
+
+    final reason = await controller.closed;
+    if (reason == SnackBarClosedReason.action) return;
+    try {
+      await repo.deleteConversation(conv.id);
+    } catch (e) {
+      if (!mounted) return;
+      // Xóa lỗi: tải lại để danh sách khớp với server.
+      messenger.showSnackBar(SnackBar(content: Text(_errorText(e))));
+      await _loadConversations();
+    }
   }
 
   Future<void> _confirmClearAll() async {
@@ -116,31 +150,38 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     );
 
     if (confirmed == true) {
-      final store = ref.read(conversationStoreProvider);
-      await store.clearAll();
-      await _loadConversations();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppStrings.allChatCleared),
-            duration: Duration(seconds: 2),
-          ),
-        );
+      try {
+        await ref.read(conversationRepositoryProvider).deleteAll();
+        await _loadConversations();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(AppStrings.allChatCleared),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_errorText(e))),
+          );
+        }
       }
     }
   }
 
-  Future<void> _openConversation(ChatConversation conv) async {
-    // 1. Lưu cuộc hiện tại nếu có
+  Future<void> _openConversation(ConversationSummary conv) async {
+    // Nạp tin nhắn của cuộc đã chọn từ server rồi chuyển sang màn hình chat
     final chatNotifier = ref.read(chatViewModelProvider(null).notifier);
-    await chatNotifier.saveCurrentConversation();
+    final ok = await chatNotifier.loadConversation(conv);
 
-    // 2. Nạp cuộc đã lưu
-    await chatNotifier.loadConversation(conv);
-
-    // 3. Chuyển sang màn hình chat
-    if (mounted) {
+    if (!mounted) return;
+    if (ok) {
       context.go(AppRoutes.chat);
+    } else {
+      final message = ref.read(chatViewModelProvider(null)).error ?? '';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -156,7 +197,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(AppStrings.chatHistoryTitle),
         elevation: 0,
@@ -226,7 +267,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      AppStrings.chatHistoryLocalNote,
+                      AppStrings.chatHistoryAccountNote,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         fontStyle: FontStyle.italic,
@@ -242,7 +283,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : filteredList.isEmpty
+                  : _error != null
+                      ? AppErrorWidget(message: _error!, onRetry: _loadConversations)
+                      : filteredList.isEmpty
                       ? Center(
                           child: SingleChildScrollView(
                             padding: const EdgeInsets.all(24),
@@ -285,9 +328,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                               const Divider(height: 1, indent: 16, endIndent: 16),
                           itemBuilder: (context, index) {
                             final item = filteredList[index];
-                            final lastMessage = item.tinNhan.isNotEmpty
-                                ? item.tinNhan.last.noiDung
-                                : '';
+                            final lastMessage = item.tinNhanCuoi ?? '';
 
                             return Dismissible(
                               key: ValueKey('chat_conv_${item.id}'),
@@ -353,8 +394,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                                         ],
 
                                         // Số tin nhắn
+                                        if (item.soTinNhan != null)
                                         Text(
-                                          '${item.tinNhan.length} ${AppStrings.messagesCountSuffix}',
+                                          '${item.soTinNhan} ${AppStrings.messagesCountSuffix}',
                                           style: theme.textTheme.labelSmall?.copyWith(
                                             color: theme.colorScheme.primary,
                                             fontWeight: FontWeight.w500,

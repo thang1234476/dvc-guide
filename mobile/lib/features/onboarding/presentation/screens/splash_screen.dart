@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/routing/entry_route_resolver.dart';
+import '../../../../shared/widgets/app_background.dart';
 import '../../../auth/data/repositories/auth_gate_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_controller.dart';
 import '../../../auth/presentation/viewmodels/auth_state.dart';
@@ -88,55 +89,58 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo icon
-              Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(24),
+      backgroundColor: Colors.transparent,
+      body: AppBackground(
+        intensity: AppBackgroundIntensity.strong,
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Logo icon
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Icon(
+                    Icons.account_balance_rounded,
+                    size: 40,
+                    color: colorScheme.primary,
+                  ),
                 ),
-                child: Icon(
-                  Icons.account_balance_rounded,
-                  size: 48,
-                  color: colorScheme.primary,
+                const SizedBox(height: 20),
+                // App name
+                Text(
+                  AppStrings.appName,
+                  style: textTheme.headlineMedium?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              // App name
-              Text(
-                AppStrings.appName,
-                style: textTheme.headlineMedium?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(height: 8),
+                // Tagline
+                Text(
+                  AppStrings.appTagline,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              const SizedBox(height: 8),
-              // Tagline
-              Text(
-                AppStrings.appTagline,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                const SizedBox(height: 48),
+                // Loading indicator
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: colorScheme.primary,
+                  ),
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 48),
-              // Loading indicator
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: colorScheme.primary,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

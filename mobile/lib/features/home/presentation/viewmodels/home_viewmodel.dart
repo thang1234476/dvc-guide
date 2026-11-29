@@ -181,6 +181,14 @@ class HomeViewModel extends StateNotifier<HomeState> {
     fetchProcedures(resetPage: true);
   }
 
+  /// Áp dụng cả tập lĩnh vực từ bottom sheet bộ lọc.
+  void setLinhVucIds(Set<int> ids) {
+    final current = state.selectedLinhVucIds;
+    if (current.length == ids.length && current.containsAll(ids)) return;
+    state = state.copyWith(selectedLinhVucIds: Set<int>.from(ids));
+    fetchProcedures(resetPage: true);
+  }
+
   void toggleOnlyFavorites() {
     state = state.copyWith(onlyFavorites: !state.onlyFavorites);
     fetchProcedures(resetPage: true);
