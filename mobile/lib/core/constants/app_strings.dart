@@ -19,6 +19,12 @@ class AppStrings {
   static const String searchAction = 'Bắt đầu tra cứu';
   static const String filterSaved = 'Đã lưu';
   static const String clearFilters = 'Xóa bộ lọc';
+  static const String filterTitle = 'Bộ lọc';
+  static const String filterReset = 'Đặt lại';
+  static const String filterApply = 'Áp dụng';
+  static const String filterFieldSection = 'Lĩnh vực';
+  static const String filterMultiHint = 'chọn được nhiều';
+  static const String filterTooltip = 'Lọc theo lĩnh vực';
   static const String activeTrackedCases = 'Hồ sơ đang theo dõi';
   static const String askAssistantFallback = 'Chưa thấy thủ tục cần tìm?';
   static const String askAssistantAction = 'Hỏi trợ lý';
@@ -39,6 +45,7 @@ class AppStrings {
   static const String manageAccount = 'Quản lý tài khoản';
   static const String manageChatHistory = 'Quản lý lịch sử trò chuyện';
   static const String chatHistoryLocalNote = 'Lịch sử chỉ lưu trên thiết bị này.';
+  static const String chatHistoryAccountNote = 'Lịch sử được lưu theo tài khoản của bạn.';
   static const String deleteDataOrCases = 'Xóa hồ sơ hoặc toàn bộ dữ liệu cá nhân';
   static const String sendFeedbackOrReport = 'Gửi góp ý, báo lỗi';
   static const String aboutApp = 'Về ứng dụng';

@@ -30,6 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,8 +50,31 @@ public class ConversationService {
     record ChatSnapshot(Integer procedureId, Long latestMessageId, List<AiServiceClient.Turn> history) {}
 
     public PageResponse<Summary> list(String userId, int page, int size) {
-        return PageResponse.from(conversations.findByNguoiDungIdOrderByCapNhatLucDescIdDesc(
-                userId, PageRequest.of(page, size)).map(Summary::from));
+        var rows = conversations.findByNguoiDungIdOrderByCapNhatLucDescIdDesc(
+                userId, PageRequest.of(page, size));
+        var ids = rows.getContent().stream().map(Conversation::getId).toList();
+
+        Map<String, Long> counts = new HashMap<>();
+        Map<String, Long> latest = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Object[] row : messages.statsByConversation(ids)) {
+                counts.put((String) row[0], ((Number) row[1]).longValue());
+                latest.put((String) row[0], ((Number) row[2]).longValue());
+            }
+        }
+        Map<Long, String> previews = new HashMap<>();
+        if (!latest.isEmpty()) {
+            for (Message message : messages.findAllById(latest.values())) {
+                String text = message.getNoiDung() == null ? "" : message.getNoiDung().strip();
+                previews.put(message.getId(), limitText(text, 200));
+            }
+        }
+        return PageResponse.from(rows.map(conversation -> {
+            Long lastId = latest.get(conversation.getId());
+            return Summary.from(conversation,
+                    counts.getOrDefault(conversation.getId(), 0L).intValue(),
+                    lastId == null ? null : previews.get(lastId));
+        }));
     }
 
     public Summary detail(String userId, String id) {

@@ -12,6 +12,7 @@ import 'package:dvc_guide_mobile/shared/enums/procedure_enums.dart';
 import 'package:dvc_guide_mobile/shared/widgets/error_widget.dart';
 import 'package:dvc_guide_mobile/shared/widgets/section_card.dart';
 import 'package:dvc_guide_mobile/shared/widgets/skeleton_loading.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
 
 class MyCaseDetailScreen extends ConsumerStatefulWidget {
   final String id;
@@ -399,14 +400,16 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
         .firstOrNull
         ?.coQuan;
 
+    final isDark = theme.brightness == Brightness.dark;
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, _) {
         _autoSaveTextInputs();
       },
       child: Scaffold(
-        backgroundColor: theme.colorScheme.surface,
-        appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        appBar: AppHeader(
           title: Text(
             caseItem.tenHoSo,
             maxLines: 1,
@@ -423,7 +426,7 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
             // Menu "Xóa hồ sơ"
             PopupMenuButton<String>(
               tooltip: AppStrings.moreOptions,
-              icon: const Icon(Icons.more_vert_rounded),
+              icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
               onSelected: (value) {
                 if (value == 'delete') {
                   _showDeleteConfirmDialog(context, notifier, caseItem);
@@ -452,13 +455,16 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 40),
+            padding: const EdgeInsets.only(bottom: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // ── B. Thẻ thủ tục ──────────────────────────────────────────
                 SectionCard(
-                  margin: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   onTap: () {
                     final thQuery = caseItem.truongHopId != null
                         ? '?truongHopId=${caseItem.truongHopId}'
@@ -619,7 +625,7 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                 SectionCard(
                   margin: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 10,
+                    vertical: 4,
                   ),
                   onTap: () => context.push('/my-cases/${caseItem.id}/check'),
                   child: Column(
@@ -644,28 +650,26 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                         children: [
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primaryContainer,
+                                color: AppColors.successContainer,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Column(
                                 children: [
                                   Text(
                                     '$daCoCount',
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: theme
-                                              .colorScheme
-                                              .onPrimaryContainer,
-                                        ),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.success,
+                                    ),
                                   ),
                                   Text(
                                     AppStrings.readyCountLabel,
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      color:
-                                          theme.colorScheme.onPrimaryContainer,
+                                      color: AppColors.success,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 10.5,
                                     ),
                                   ),
                                 ],
@@ -675,27 +679,26 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.errorContainer,
+                                color: AppColors.primaryContainer,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Column(
                                 children: [
                                   Text(
                                     '$chuaCoCount',
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: theme
-                                              .colorScheme
-                                              .onErrorContainer,
-                                        ),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.error,
+                                    ),
                                   ),
                                   Text(
                                     AppStrings.missingCountLabel,
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      color: theme.colorScheme.onErrorContainer,
+                                      color: AppColors.error,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 10.5,
                                     ),
                                   ),
                                 ],
@@ -705,28 +708,26 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                               decoration: BoxDecoration(
-                                color:
-                                    theme.colorScheme.surfaceContainerHighest,
+                                color: AppColors.infoContainer,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Column(
                                 children: [
                                   Text(
                                     '$chuaRoCount',
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: theme
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.info,
+                                    ),
                                   ),
                                   Text(
                                     AppStrings.unknownCountLabel,
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                      color: AppColors.info,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 10.5,
                                     ),
                                   ),
                                 ],
@@ -745,10 +746,29 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                       FilledButton.tonalIcon(
                         onPressed: () =>
                             context.push('/my-cases/${caseItem.id}/check'),
-                        icon: const Icon(Icons.checklist_rounded, size: 18),
-                        label: const Text(AppStrings.checkPapersAction),
+                        icon: Icon(
+                          Icons.checklist_rounded,
+                          size: 18,
+                          color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                        ),
+                        label: Text(
+                          AppStrings.checkPapersAction,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            height: 1.35,
+                            color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                          ),
+                        ),
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 48),
+                          backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
+                          foregroundColor: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                          side: const BorderSide(color: AppColors.goldBorder, width: 1.5),
+                          minimumSize: const Size(double.infinity, 46),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ],
@@ -759,7 +779,7 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                 SectionCard(
                   margin: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 8,
+                    vertical: 4,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,7 +847,7 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                 SectionCard(
                   margin: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 8,
+                    vertical: 4,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1009,14 +1029,31 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                         extra: caseItem.thuTuc.maThuTuc,
                       );
                     },
-                    icon: const Icon(Icons.smart_toy_outlined, size: 20),
-                    label: const Text(
+                    icon: Icon(
+                      Icons.smart_toy_outlined,
+                      size: 20,
+                      color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                    ),
+                    label: Text(
                       AppStrings.askAiAboutThisCase,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        height: 1.35,
+                        color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                      ),
                     ),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 48),
+                      backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
+                      foregroundColor: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                      side: const BorderSide(color: AppColors.goldBorder, width: 1.5),
+                      minimumSize: const Size(double.infinity, 46),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),

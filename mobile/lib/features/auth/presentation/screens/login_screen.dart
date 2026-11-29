@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../shared/widgets/app_background.dart';
 import '../../../../core/utils/auth_validators.dart';
 import '../../../../core/utils/redirect_utils.dart';
 import '../../data/repositories/auth_gate_repository.dart';
@@ -137,7 +139,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isNetworkError = _serverErrorBanner == AppStrings.authErrNetwork;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -145,8 +147,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ? BackButton(onPressed: () => context.pop())
             : null,
       ),
-      body: SafeArea(
-        child: Center(
+      body: AppBackground(
+        intensity: AppBackgroundIntensity.strong,
+        child: SafeArea(
+          child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: AutofillGroup(
@@ -156,6 +160,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Logo & App Name
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFFFFF),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: const Color(0xFFF0E4CC),
+                                width: 1.0,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: AppColors.cardShadow,
+                                  blurRadius: 12,
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.account_balance,
+                              size: 40,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            AppStrings.appName,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
                     // Title & Subtitle
                     Text(
                       AppStrings.loginTitle,
@@ -339,6 +386,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       height: 48,
                       child: FilledButton(
                         key: const ValueKey('login_submit_button'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
+                        ),
                         onPressed: _isSubmitting ? null : _handleLogin,
                         child: _isSubmitting
                             ? SizedBox(
@@ -352,8 +405,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             : const Text(
                                 AppStrings.loginButton,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
+                                  height: 1.35,
                                 ),
                               ),
                       ),
@@ -416,6 +470,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

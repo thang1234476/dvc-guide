@@ -335,7 +335,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
         : _caseItem?.coQuanThucTeId;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(AppStrings.findAgencyTitle),
         elevation: 0,
@@ -414,7 +414,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               // ── Ô chọn địa phương ──────────────────────────────────────────
               InkWell(
@@ -443,7 +443,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               // ── Content Area: Prompt / Loading / Error / Empty / List ────────
               if (_selectedDiaPhuongId == null) ...[
@@ -557,7 +557,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                 }),
               ],
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
 
               // ── Dòng cố định cảnh báo & Dữ liệu mẫu ──────────────────────────
               Container(
@@ -588,7 +588,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
             ],
           ),
         ),
@@ -604,7 +604,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
     required bool canOpenMap,
   }) {
     return SectionCard(
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: const EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -630,18 +630,18 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
               if (isCurrentlySelected) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withAlpha(30),
+                    color: AppColors.successContainer,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.success.withAlpha(120)),
+                    border: Border.all(color: AppColors.success.withAlpha(80)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
                         Icons.check_circle_rounded,
-                        size: 14,
+                        size: 13,
                         color: AppColors.success,
                       ),
                       const SizedBox(width: 4),
@@ -851,9 +851,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
     if (cq.daKiemChung) {
       final dateText = cq.kiemChungLuc != null ? ' (${cq.kiemChungLuc})' : '';
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: AppColors.success.withAlpha(30),
+          color: AppColors.successContainer,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(

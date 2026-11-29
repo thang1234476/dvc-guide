@@ -20,10 +20,15 @@ public final class ConversationDtos {
 
     public record Rate(@NotNull Boolean helpful, @Size(max = 1000) String notes) {}
 
-    public record Summary(String id, Integer procedureId, String title, Instant createdAt, Instant updatedAt) {
+    public record Summary(String id, Integer procedureId, String title, Instant createdAt, Instant updatedAt,
+                          int messageCount, String lastMessage) {
         public static Summary from(Conversation conversation) {
+            return from(conversation, 0, null);
+        }
+
+        public static Summary from(Conversation conversation, int messageCount, String lastMessage) {
             return new Summary(conversation.getId(), conversation.getThuTucId(), conversation.getTieuDe(),
-                    conversation.getTaoLuc(), conversation.getCapNhatLuc());
+                    conversation.getTaoLuc(), conversation.getCapNhatLuc(), messageCount, lastMessage);
         }
     }
 

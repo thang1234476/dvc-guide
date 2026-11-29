@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utils/vietnamese_utils.dart';
+import '../../../chat/data/repositories/conversation_repository_provider.dart';
 import '../../../chat/data/repositories/conversation_store_provider.dart';
 import '../../../my_cases/data/models/my_case_models.dart';
 import '../../../my_cases/data/repositories/my_cases_repository_provider.dart';
@@ -77,6 +78,7 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
         SnackBar(
           content: const Text(AppStrings.caseDeleted),
           duration: const Duration(seconds: 4),
+          persist: false,
           action: SnackBarAction(
             label: AppStrings.undoAction,
             onPressed: () async {
@@ -171,6 +173,8 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
     await ref.read(favoritesRepositoryProvider).clearAll();
 
     // 3. Xóa lịch sử trò chuyện
+    await ref.read(conversationRepositoryProvider).deleteAll();
+    // Dọn nốt lịch sử cũ còn lưu trên máy (từ bản trước khi lưu theo tài khoản)
     await ref.read(conversationStoreProvider).clearAll();
 
     // Lưu ý: Không xóa địa phương đã lưu, không xóa cờ onboarding, không đăng xuất/xóa tài khoản
@@ -192,7 +196,7 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text(AppStrings.deleteDataTitle),
         elevation: 0,
@@ -294,9 +298,9 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
                 );
               }),
 
-            const SizedBox(height: 24),
-            const Divider(height: 1, indent: 16, endIndent: 16),
             const SizedBox(height: 16),
+            const Divider(height: 1, indent: 16, endIndent: 16),
+            const SizedBox(height: 12),
 
             // Lựa chọn (b): Xóa toàn bộ dữ liệu cá nhân trên thiết bị
             Padding(
@@ -337,7 +341,13 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: theme.colorScheme.error,
                           foregroundColor: theme.colorScheme.onError,
-                          minimumSize: const Size(0, 48),
+                          minimumSize: const Size(0, 46),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          textStyle: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            height: 1.35,
+                          ),
                         ),
                         icon: const Icon(Icons.delete_forever_rounded, size: 20),
                         label: const Text(AppStrings.deleteAllDataButton),

@@ -10,6 +10,7 @@ import 'package:dvc_guide_mobile/features/auth/presentation/viewmodels/auth_cont
 import 'package:dvc_guide_mobile/features/auth/presentation/widgets/delete_account_dialog.dart';
 import 'package:dvc_guide_mobile/features/my_cases/presentation/viewmodels/reminder_coordinator.dart';
 import 'package:dvc_guide_mobile/shared/widgets/section_card.dart';
+import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -104,14 +105,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         (ref.watch(sharedPreferencesProvider).getBool(AppConstants.kRemindScheduleKey) ?? true);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
-        title: const Text(AppStrings.settingsTitle),
-        elevation: 0,
+      backgroundColor: Colors.transparent,
+      appBar: const AppHeader(
+        title: Text(AppStrings.settingsTitle),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             // 1. Nhóm Tài khoản
             SectionCard(
@@ -141,7 +141,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ListTile(
                           key: const ValueKey('manage_account_tile'),
                           contentPadding: EdgeInsets.zero,
-                          minVerticalPadding: 14,
+                          minVerticalPadding: 8,
                           leading: Icon(
                             Icons.manage_accounts_outlined,
                             color: theme.colorScheme.primary,
@@ -284,7 +284,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      AppStrings.chatHistoryLocalNote,
+                      AppStrings.chatHistoryAccountNote,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         fontStyle: FontStyle.italic,

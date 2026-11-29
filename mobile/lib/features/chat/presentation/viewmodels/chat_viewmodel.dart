@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dvc_guide_mobile/features/chat/data/models/chat_models.dart';
-import 'package:dvc_guide_mobile/features/chat/data/repositories/chat_repository_provider.dart';
-import 'package:dvc_guide_mobile/features/chat/data/repositories/conversation_store_provider.dart';
-import 'package:dvc_guide_mobile/features/chat/domain/repositories/conversation_store.dart';
+import 'package:dvc_guide_mobile/core/error/app_exception.dart';
+import 'package:dvc_guide_mobile/features/auth/presentation/viewmodels/auth_controller.dart';
+import 'package:dvc_guide_mobile/features/chat/data/models/conversation_summary.dart';
+import 'package:dvc_guide_mobile/features/chat/data/repositories/api_conversation_repository.dart';
+import 'package:dvc_guide_mobile/features/chat/data/repositories/conversation_repository_provider.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/procedure_repository_provider.dart';
 import 'package:dvc_guide_mobile/shared/enums/procedure_enums.dart';
 
@@ -100,17 +102,23 @@ class ChatState {
 class ChatViewModel extends StateNotifier<ChatState> {
   final Ref _ref;
 
+  /// Đổi thủ tục ngữ cảnh giữa chừng thì câu hỏi kế tiếp mở cuộc trò chuyện mới
+  /// (server gắn thủ tục vào cuộc trò chuyện lúc tạo).
+  bool _forceNewConversation = false;
+
   ChatViewModel(this._ref, {String? initialMaThuTuc})
       : super(const ChatState(isLoading: true)) {
     init(initialMaThuTuc);
   }
 
+  String _errorText(Object e) {
+    if (e is AppException) return e.message;
+    return e.toString().replaceFirst('Exception: ', '');
+  }
+
   Future<void> init(String? initialMaThuTuc) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final chatRepo = _ref.read(chatRepositoryProvider);
-      final initialMessages = await chatRepo.getInitialMessages();
-
       String? procedureName;
       if (initialMaThuTuc != null && initialMaThuTuc.isNotEmpty) {
         final procedureRepo = _ref.read(procedureRepositoryProvider);
@@ -120,16 +128,19 @@ class ChatViewModel extends StateNotifier<ChatState> {
 
       state = state.copyWith(
         isLoading: false,
-        messages: initialMessages,
+        messages: [ApiConversationRepository.greeting()],
         maThuTucContext: initialMaThuTuc,
         contextProcedureName: procedureName,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _errorText(e));
     }
   }
 
   Future<void> setContextProcedure(String? maThuTuc) async {
+    if (state.conversationId != null && maThuTuc != state.maThuTucContext) {
+      _forceNewConversation = true;
+    }
     if (maThuTuc == null) {
       state = state.copyWith(clearMaThuTuc: true, clearContextName: true);
       return;
@@ -158,6 +169,26 @@ class ChatViewModel extends StateNotifier<ChatState> {
     }
   }
 
+  Future<int?> _resolveProcedureId() async {
+    final ma = state.maThuTucContext;
+    if (ma == null || ma.isEmpty) return null;
+    try {
+      final detail =
+          await _ref.read(procedureRepositoryProvider).getProcedureByMa(ma);
+      return detail?.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Server chỉ nhận nội dung câu hỏi, nên ngữ cảnh giấy tờ được ghép vào câu hỏi.
+  String _composeQuestion(String question) {
+    final paper = state.tenGiayToContext?.trim();
+    if (paper == null || paper.isEmpty) return question;
+    final text = 'Về giấy tờ "$paper": $question';
+    return text.length <= 2000 ? text : question;
+  }
+
   Future<void> sendMessage(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || state.isTyping) return;
@@ -178,99 +209,96 @@ class ChatViewModel extends StateNotifier<ChatState> {
     );
 
     try {
-      final chatRepo = _ref.read(chatRepositoryProvider);
-      final thamSo = (state.thanhPhanHoSoIdContext != null ||
-              state.truongHopIdContext != null ||
-              state.tenGiayToContext != null)
-          ? <String, dynamic>{
-              if (state.truongHopIdContext != null) 'truong_hop_id': state.truongHopIdContext,
-              if (state.thanhPhanHoSoIdContext != null)
-                'thanh_phan_ho_so_id': state.thanhPhanHoSoIdContext,
-              if (state.tenGiayToContext != null) 'ten_giay_to': state.tenGiayToContext,
-            }
-          : null;
+      final repo = _ref.read(conversationRepositoryProvider);
 
-      final response = await chatRepo.sendMessage(
-        trimmed,
-        maThuTucContext: state.maThuTucContext,
-        thamSo: thamSo,
-      );
+      if (_forceNewConversation) {
+        _forceNewConversation = false;
+        state = state.copyWith(
+          clearConversationId: true,
+          clearConversationCreatedAt: true,
+          clearConversationTitle: true,
+        );
+      }
 
-      state = state.copyWith(
-        messages: [...state.messages, response],
-        isTyping: false,
-      );
+      var conversationId = state.conversationId;
+      if (conversationId == null) {
+        final procedureId = await _resolveProcedureId();
+        final created = await repo.createConversation(procedureId: procedureId);
+        conversationId = created.id;
+        state = state.copyWith(
+          conversationId: created.id,
+          conversationCreatedAt: created.taoLuc,
+        );
+      }
 
-      // Tự động lưu cuộc trò chuyện sau mỗi lượt trả lời xong
-      await saveCurrentConversation();
+      final exchange =
+          await repo.sendMessage(conversationId, _composeQuestion(trimmed));
+
+      // Thay tin nhắn tạm bằng bản đã lưu trên server (giữ nguyên chữ người dùng gõ).
+      final messages = [...state.messages];
+      final saved = exchange.question.copyWith(noiDung: trimmed);
+      final index = messages.lastIndexWhere((m) => m.id == userMessage.id);
+      if (index >= 0) {
+        messages[index] = saved;
+      } else {
+        messages.add(saved);
+      }
+      messages.add(exchange.reply);
+
+      state = state.copyWith(messages: messages, isTyping: false);
     } catch (e) {
       state = state.copyWith(
         isTyping: false,
         lastFailedText: trimmed,
-        error: e.toString().replaceFirst('Exception: ', ''),
+        error: _errorText(e),
       );
     }
   }
 
-  /// Tự động lưu cuộc hiện tại vào ConversationStore
-  Future<void> saveCurrentConversation() async {
-    final hasUserMessage =
-        state.messages.any((m) => m.vaiTro == VaiTroTinNhan.user);
-    if (!hasUserMessage) return; // cuộc rỗng không lưu
-
-    final store = _ref.read(conversationStoreProvider);
-    final convId = state.conversationId ??
-        DateTime.now().millisecondsSinceEpoch.toString();
-    final createdAt = state.conversationCreatedAt ?? DateTime.now();
-    final updatedAt = DateTime.now();
-    final title =
-        state.conversationTitle ?? generateConversationTitle(state.messages);
-
-    // Bỏ qua tin nhắn đang gửi dở hay tin nhắn lỗi
-    final validMessages =
-        state.messages.where((m) => m.noiDung.trim().isNotEmpty).toList();
-    if (validMessages.isEmpty) return;
-
-    final conv = ChatConversation(
-      id: convId,
-      tieuDe: title,
-      thuTucId: state.thanhPhanHoSoIdContext ??
-          (int.tryParse(state.maThuTucContext ?? '')),
-      taoLuc: createdAt,
-      capNhatLuc: updatedAt,
-      tinNhan: validMessages,
-    );
-
-    await store.saveConversation(conv);
-    state = state.copyWith(
-      conversationId: convId,
-      conversationCreatedAt: createdAt,
-      conversationTitle: title,
-    );
-  }
-
-  /// Nạp một cuộc trò chuyện đã lưu để chat tiếp vào cùng id
-  Future<void> loadConversation(ChatConversation conversation) async {
-    state = state.copyWith(
-      conversationId: conversation.id,
-      conversationCreatedAt: conversation.taoLuc,
-      conversationTitle: conversation.tieuDe,
-      messages: conversation.tinNhan,
-      feedbacks: {},
-      clearError: true,
-      clearFailedText: true,
-      clearGiayTo: true,
-      clearMaThuTuc: true,
-      clearContextName: true,
-    );
+  /// Nạp một cuộc trò chuyện của tài khoản từ server để chat tiếp vào cùng id.
+  /// Trả về false nếu tải thất bại (lỗi nằm ở [ChatState.error]).
+  Future<bool> loadConversation(ConversationSummary conversation) async {
+    state = state.copyWith(isLoading: true, clearError: true, clearFailedText: true);
+    try {
+      final loaded = await _ref
+          .read(conversationRepositoryProvider)
+          .getMessages(conversation.id);
+      _forceNewConversation = false;
+      state = state.copyWith(
+        isLoading: false,
+        conversationId: conversation.id,
+        conversationCreatedAt: conversation.taoLuc,
+        conversationTitle: conversation.tieuDe,
+        messages: [ApiConversationRepository.greeting(), ...loaded.messages],
+        feedbacks: loaded.ratings,
+        clearGiayTo: true,
+        clearMaThuTuc: true,
+        clearContextName: true,
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: _errorText(e));
+      return false;
+    }
   }
 
   void retryLastFailed() {
-    if (state.lastFailedText != null) {
-      final text = state.lastFailedText!;
-      state = state.copyWith(clearFailedText: true, clearError: true);
-      sendMessage(text);
+    final text = state.lastFailedText;
+    if (text == null) return;
+
+    // Bỏ tin nhắn tạm của lần gửi lỗi để không bị lặp.
+    final messages = [...state.messages];
+    if (messages.isNotEmpty &&
+        messages.last.vaiTro == VaiTroTinNhan.user &&
+        messages.last.noiDung == text) {
+      messages.removeLast();
     }
+    state = state.copyWith(
+      messages: messages,
+      clearFailedText: true,
+      clearError: true,
+    );
+    sendMessage(text);
   }
 
   Future<void> toggleFeedback(int tinNhanId, bool isHelpful, {String? note}) async {
@@ -284,32 +312,27 @@ class ChatViewModel extends StateNotifier<ChatState> {
     updatedMap[tinNhanId] = isHelpful;
     state = state.copyWith(feedbacks: updatedMap);
 
+    // Lời chào ở máy (id < 0) hoặc cuộc chưa lưu thì không có gì để gửi lên server.
+    final conversationId = state.conversationId;
+    if (conversationId == null || tinNhanId <= 0) return;
+
     try {
-      final chatRepo = _ref.read(chatRepositoryProvider);
-      if (note != null && note.isNotEmpty) {
-        await chatRepo.sendFeedback(
-          PhanHoi(
-            tinNhanId: tinNhanId,
-            huuIch: isHelpful,
-            ghiChu: note,
-          ),
-        );
-      } else {
-        await chatRepo.setFeedback(tinNhanId, isHelpful);
-      }
+      await _ref.read(conversationRepositoryProvider).rateMessage(
+            conversationId,
+            tinNhanId,
+            isHelpful,
+            notes: note,
+          );
     } catch (_) {
-      // Feedback sending failure doesn't block conversation
+      // Gửi đánh giá lỗi không chặn cuộc trò chuyện
     }
   }
 
+  /// Bắt đầu cuộc trò chuyện mới. Cuộc cũ đã nằm sẵn trên server nên không cần lưu.
   Future<void> clearConversation() async {
-    // Lưu cuộc hiện tại trước nếu có nội dung
-    await saveCurrentConversation();
-
-    final chatRepo = _ref.read(chatRepositoryProvider);
-    final initialMessages = await chatRepo.getInitialMessages();
+    _forceNewConversation = false;
     state = state.copyWith(
-      messages: initialMessages,
+      messages: [ApiConversationRepository.greeting()],
       clearConversationId: true,
       clearConversationCreatedAt: true,
       clearConversationTitle: true,
@@ -323,6 +346,8 @@ class ChatViewModel extends StateNotifier<ChatState> {
 final chatViewModelProvider =
     StateNotifierProvider.family<ChatViewModel, ChatState, String?>(
   (ref, initialMaThuTuc) {
+    // Đổi tài khoản thì bỏ cuộc trò chuyện đang mở của người trước.
+    ref.watch(authControllerProvider.select((s) => s.user?.id));
     return ChatViewModel(ref, initialMaThuTuc: initialMaThuTuc);
   },
 );
