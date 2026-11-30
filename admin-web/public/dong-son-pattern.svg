@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#c49a38" stroke-width="2">
+<defs><path id="bird" d="m-24 4 20-8 19-17-8 18 21 9-22-2-12 11 3-13-21 2Z"/><path id="triangle" d="m-9 0 9-20 9 20Z"/></defs>
+<circle cx="300" cy="300" r="76"/>
+<circle cx="300" cy="300" r="83"/>
+<circle cx="300" cy="300" r="110"/>
+<circle cx="300" cy="300" r="116"/>
+<circle cx="300" cy="300" r="162"/>
+<circle cx="300" cy="300" r="170"/>
+<circle cx="300" cy="300" r="204"/>
+<circle cx="300" cy="300" r="212"/>
+<circle cx="300" cy="300" r="252"/>
+<circle cx="300" cy="300" r="259"/>
+<circle cx="300" cy="300" r="286"/>
+<circle cx="300" cy="300" r="293"/>
+<polygon points="300.00,227.00 305.46,272.54 327.94,232.56 315.56,276.72 351.62,248.38 323.28,284.44 367.44,272.06 327.46,294.54 373.00,300.00 327.46,305.46 367.44,327.94 323.28,315.56 351.62,351.62 315.56,323.28 327.94,367.44 305.46,327.46 300.00,373.00 294.54,327.46 272.06,367.44 284.44,323.28 248.38,351.62 276.72,315.56 232.56,327.94 272.54,305.46 227.00,300.00 272.54,294.54 232.56,272.06 276.72,284.44 248.38,248.38 284.44,276.72 272.06,232.56 294.54,272.54" fill="#c49a38" stroke="none"/>
+<use href="#bird" transform="translate(439.00 300.00) rotate(90.0)"/>
+<use href="#bird" transform="translate(428.42 353.19) rotate(112.5)"/>
+<use href="#bird" transform="translate(398.29 398.29) rotate(135.0)"/>
+<use href="#bird" transform="translate(353.19 428.42) rotate(157.5)"/>
+<use href="#bird" transform="translate(300.00 439.00) rotate(180.0)"/>
+<use href="#bird" transform="translate(246.81 428.42) rotate(202.5)"/>
+<use href="#bird" transform="translate(201.71 398.29) rotate(225.0)"/>
+<use href="#bird" transform="translate(171.58 353.19) rotate(247.5)"/>
+<use href="#bird" transform="translate(161.00 300.00) rotate(270.0)"/>
+<use href="#bird" transform="translate(171.58 246.81) rotate(292.5)"/>
+<use href="#bird" transform="translate(201.71 201.71) rotate(315.0)"/>
+<use href="#bird" transform="translate(246.81 171.58) rotate(337.5)"/>
+<use href="#bird" transform="translate(300.00 161.00) rotate(360.0)"/>
+<use href="#bird" transform="translate(353.19 171.58) rotate(382.5)"/>
+<use href="#bird" transform="translate(398.29 201.71) rotate(405.0)"/>
+<use href="#bird" transform="translate(428.42 246.81) rotate(427.5)"/>
+<use href="#triangle" transform="translate(546.00 300.00) rotate(90.0)"/>
+<use href="#triangle" transform="translate(543.90 332.11) rotate(97.5)"/>
+<use href="#triangle" transform="translate(537.62 363.67) rotate(105.0)"/>
+<use href="#triangle" transform="translate(527.27 394.14) rotate(112.5)"/>
+<use href="#triangle" transform="translate(513.04 423.00) rotate(120.0)"/>
+<use href="#triangle" transform="translate(495.16 449.76) rotate(127.5)"/>
+<use href="#triangle" transform="translate(473.95 473.95) rotate(135.0)"/>
+<use href="#triangle" transform="translate(449.76 495.16) rotate(142.5)"/>
+<use href="#triangle" transform="translate(423.00 513.04) rotate(150.0)"/>
+<use href="#triangle" transform="translate(394.14 527.27) rotate(157.5)"/>
+<use href="#triangle" transform="translate(363.67 537.62) rotate(165.0)"/>
+<use href="#triangle" transform="translate(332.11 543.90) rotate(172.5)"/>
+<use href="#triangle" transform="translate(300.00 546.00) rotate(180.0)"/>
+<use href="#triangle" transform="translate(267.89 543.90) rotate(187.5)"/>
+<use href="#triangle" transform="translate(236.33 537.62) rotate(195.0)"/>
+<use href="#triangle" transform="translate(205.86 527.27) rotate(202.5)"/>
+<use href="#triangle" transform="translate(177.00 513.04) rotate(210.0)"/>
+<use href="#triangle" transform="translate(150.24 495.16) rotate(217.5)"/>
+<use href="#triangle" transform="translate(126.05 473.95) rotate(225.0)"/>
+<use href="#triangle" transform="translate(104.84 449.76) rotate(232.5)"/>
+<use href="#triangle" transform="translate(86.96 423.00) rotate(240.0)"/>
+<use href="#triangle" transform="translate(72.73 394.14) rotate(247.5)"/>
+<use href="#triangle" transform="translate(62.38 363.67) rotate(255.0)"/>
+<use href="#triangle" transform="translate(56.10 332.11) rotate(262.5)"/>
+<use href="#triangle" transform="translate(54.00 300.00) rotate(270.0)"/>
+<use href="#triangle" transform="translate(56.10 267.89) rotate(277.5)"/>
+<use href="#triangle" transform="translate(62.38 236.33) rotate(285.0)"/>
+<use href="#triangle" transform="translate(72.73 205.86) rotate(292.5)"/>
+<use href="#triangle" transform="translate(86.96 177.00) rotate(300.0)"/>
+<use href="#triangle" transform="translate(104.84 150.24) rotate(307.5)"/>
+<use href="#triangle" transform="translate(126.05 126.05) rotate(315.0)"/>
+<use href="#triangle" transform="translate(150.24 104.84) rotate(322.5)"/>
+<use href="#triangle" transform="translate(177.00 86.96) rotate(330.0)"/>
+<use href="#triangle" transform="translate(205.86 72.73) rotate(337.5)"/>
+<use href="#triangle" transform="translate(236.33 62.38) rotate(345.0)"/>
+<use href="#triangle" transform="translate(267.89 56.10) rotate(352.5)"/>
+<use href="#triangle" transform="translate(300.00 54.00) rotate(360.0)"/>
+<use href="#triangle" transform="translate(332.11 56.10) rotate(367.5)"/>
+<use href="#triangle" transform="translate(363.67 62.38) rotate(375.0)"/>
+<use href="#triangle" transform="translate(394.14 72.73) rotate(382.5)"/>
+<use href="#triangle" transform="translate(423.00 86.96) rotate(390.0)"/>
+<use href="#triangle" transform="translate(449.76 104.84) rotate(397.5)"/>
+<use href="#triangle" transform="translate(473.95 126.05) rotate(405.0)"/>
+<use href="#triangle" transform="translate(495.16 150.24) rotate(412.5)"/>
+<use href="#triangle" transform="translate(513.04 177.00) rotate(420.0)"/>
+<use href="#triangle" transform="translate(527.27 205.86) rotate(427.5)"/>
+<use href="#triangle" transform="translate(537.62 236.33) rotate(435.0)"/>
+<use href="#triangle" transform="translate(543.90 267.89) rotate(442.5)"/>
+<circle cx="486.00" cy="300.00" r="4"/>
+<circle cx="485.10" cy="318.23" r="4"/>
+<circle cx="482.43" cy="336.29" r="4"/>
+<circle cx="477.99" cy="353.99" r="4"/>
+<circle cx="471.84" cy="371.18" r="4"/>
+<circle cx="464.04" cy="387.68" r="4"/>
+<circle cx="454.65" cy="403.34" r="4"/>
+<circle cx="443.78" cy="418.00" r="4"/>
+<circle cx="431.52" cy="431.52" r="4"/>
+<circle cx="418.00" cy="443.78" r="4"/>
+<circle cx="403.34" cy="454.65" r="4"/>
+<circle cx="387.68" cy="464.04" r="4"/>
+<circle cx="371.18" cy="471.84" r="4"/>
+<circle cx="353.99" cy="477.99" r="4"/>
+<circle cx="336.29" cy="482.43" r="4"/>
+<circle cx="318.23" cy="485.10" r="4"/>
+<circle cx="300.00" cy="486.00" r="4"/>
+<circle cx="281.77" cy="485.10" r="4"/>
+<circle cx="263.71" cy="482.43" r="4"/>
+<circle cx="246.01" cy="477.99" r="4"/>
+<circle cx="228.82" cy="471.84" r="4"/>
+<circle cx="212.32" cy="464.04" r="4"/>
+<circle cx="196.66" cy="454.65" r="4"/>
+<circle cx="182.00" cy="443.78" r="4"/>
+<circle cx="168.48" cy="431.52" r="4"/>
+<circle cx="156.22" cy="418.00" r="4"/>
+<circle cx="145.35" cy="403.34" r="4"/>
+<circle cx="135.96" cy="387.68" r="4"/>
+<circle cx="128.16" cy="371.18" r="4"/>
+<circle cx="122.01" cy="353.99" r="4"/>
+<circle cx="117.57" cy="336.29" r="4"/>
+<circle cx="114.90" cy="318.23" r="4"/>
+<circle cx="114.00" cy="300.00" r="4"/>
+<circle cx="114.90" cy="281.77" r="4"/>
+<circle cx="117.57" cy="263.71" r="4"/>
+<circle cx="122.01" cy="246.01" r="4"/>
+<circle cx="128.16" cy="228.82" r="4"/>
+<circle cx="135.96" cy="212.32" r="4"/>
+<circle cx="145.35" cy="196.66" r="4"/>
+<circle cx="156.22" cy="182.00" r="4"/>
+<circle cx="168.48" cy="168.48" r="4"/>
+<circle cx="182.00" cy="156.22" r="4"/>
+<circle cx="196.66" cy="145.35" r="4"/>
+<circle cx="212.32" cy="135.96" r="4"/>
+<circle cx="228.82" cy="128.16" r="4"/>
+<circle cx="246.01" cy="122.01" r="4"/>
+<circle cx="263.71" cy="117.57" r="4"/>
+<circle cx="281.77" cy="114.90" r="4"/>
+<circle cx="300.00" cy="114.00" r="4"/>
+<circle cx="318.23" cy="114.90" r="4"/>
+<circle cx="336.29" cy="117.57" r="4"/>
+<circle cx="353.99" cy="122.01" r="4"/>
+<circle cx="371.18" cy="128.16" r="4"/>
+<circle cx="387.68" cy="135.96" r="4"/>
+<circle cx="403.34" cy="145.35" r="4"/>
+<circle cx="418.00" cy="156.22" r="4"/>
+<circle cx="431.52" cy="168.48" r="4"/>
+<circle cx="443.78" cy="182.00" r="4"/>
+<circle cx="454.65" cy="196.66" r="4"/>
+<circle cx="464.04" cy="212.32" r="4"/>
+<circle cx="471.84" cy="228.82" r="4"/>
+<circle cx="477.99" cy="246.01" r="4"/>
+<circle cx="482.43" cy="263.71" r="4"/>
+<circle cx="485.10" cy="281.77" r="4"/>
+</svg>
