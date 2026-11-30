@@ -5,6 +5,7 @@ import '../../domain/exceptions/auth_exception.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_state.dart';
 import 'token_storage_provider.dart';
+import '../../data/services/google_sign_in_service.dart';
 
 class AuthController extends Notifier<AuthState> {
   late AuthRepository _repo;
@@ -18,7 +19,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// Khôi phục phiên làm việc từ TokenStorage khi mở app
-    /// Khôi phục phiên khi mở app, gồm hai pha.
+  /// Khôi phục phiên khi mở app, gồm hai pha.
   Future<void> restoreSession() async {
     // Pha 1: có token và thông tin lưu sẵn thì vào luôn, không chờ mạng.
     final storage = ref.read(tokenStorageProvider);
@@ -86,10 +87,36 @@ class AuthController extends Notifier<AuthState> {
       );
       return user;
     } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: () => e.message);
+      rethrow;
+    } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: () => e.message,
+        errorMessage: () => e.toString(),
       );
+      rethrow;
+    }
+  }
+
+  /// Đăng nhập bằng Google. Trả về null nếu người dùng huỷ cửa sổ chọn tài khoản.
+  Future<AuthUser?> loginWithGoogle() async {
+    state = state.copyWith(isLoading: true, errorMessage: () => null);
+    try {
+      final idToken = await ref.read(googleSignInServiceProvider).signIn();
+      if (idToken == null) {
+        state = state.copyWith(isLoading: false);
+        return null;
+      }
+      final user = await _repo.loginWithGoogle(idToken: idToken);
+      state = state.copyWith(
+        status: AuthStatus.authenticated,
+        user: () => user,
+        isLoading: false,
+        errorMessage: () => null,
+      );
+      return user;
+    } on AuthException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: () => e.message);
       rethrow;
     } catch (e) {
       state = state.copyWith(
@@ -121,10 +148,7 @@ class AuthController extends Notifier<AuthState> {
       );
       return user;
     } on AuthException catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: () => e.message,
-      );
+      state = state.copyWith(isLoading: false, errorMessage: () => e.message);
       rethrow;
     } catch (e) {
       state = state.copyWith(
@@ -141,6 +165,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       await _repo.logout();
     } finally {
+      await ref.read(googleSignInServiceProvider).signOut();
       state = state.copyWith(
         status: AuthStatus.guest,
         user: () => null,
@@ -169,10 +194,7 @@ class AuthController extends Notifier<AuthState> {
       );
       return updatedUser;
     } on AuthException catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: () => e.message,
-      );
+      state = state.copyWith(isLoading: false, errorMessage: () => e.message);
       rethrow;
     } catch (e) {
       state = state.copyWith(
@@ -196,10 +218,7 @@ class AuthController extends Notifier<AuthState> {
       );
       state = state.copyWith(isLoading: false, errorMessage: () => null);
     } on AuthException catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: () => e.message,
-      );
+      state = state.copyWith(isLoading: false, errorMessage: () => e.message);
       rethrow;
     } catch (e) {
       state = state.copyWith(
@@ -211,16 +230,10 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// Xóa tài khoản
-  Future<void> deleteAccount({
-    String? matKhau,
-    String? email,
-  }) async {
+  Future<void> deleteAccount({String? matKhau, String? email}) async {
     state = state.copyWith(isLoading: true, errorMessage: () => null);
     try {
-      await _repo.deleteAccount(
-        matKhau: matKhau,
-        email: email,
-      );
+      await _repo.deleteAccount(matKhau: matKhau, email: email);
       state = state.copyWith(
         status: AuthStatus.guest,
         user: () => null,
@@ -228,10 +241,7 @@ class AuthController extends Notifier<AuthState> {
         errorMessage: () => null,
       );
     } on AuthException catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: () => e.message,
-      );
+      state = state.copyWith(isLoading: false, errorMessage: () => e.message);
       rethrow;
     } catch (e) {
       state = state.copyWith(
@@ -243,5 +253,6 @@ class AuthController extends Notifier<AuthState> {
   }
 }
 
-final authControllerProvider =
-    NotifierProvider<AuthController, AuthState>(AuthController.new);
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);

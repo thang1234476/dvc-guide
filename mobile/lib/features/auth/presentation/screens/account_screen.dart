@@ -277,19 +277,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               if (authState.isAuthenticated) ...[
                 SizedBox(
                   height: 48,
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
                     key: const ValueKey('account_logout_button'),
-                    style: OutlinedButton.styleFrom(
+                    style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 8,
                       ),
+                      foregroundColor: Colors.white,
                     ),
-                    icon: Icon(Icons.logout, color: theme.colorScheme.error, size: 20),
-                    label: Text(
+                    icon: const Icon(Icons.logout, size: 20),
+                    label: const Text(
                       AppStrings.logoutButton,
                       style: TextStyle(
-                        color: theme.colorScheme.error,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                         height: 1.35,
@@ -314,7 +314,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.brightness == Brightness.dark ? AppColors.cardDark : Colors.white,
+        color: theme.brightness == Brightness.dark
+            ? AppColors.cardDark
+            : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
@@ -414,7 +416,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.brightness == Brightness.dark ? AppColors.cardDark : Colors.white,
+        color: theme.brightness == Brightness.dark
+            ? AppColors.cardDark
+            : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
@@ -750,7 +754,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.brightness == Brightness.dark ? const Color(0xFF381A16) : AppColors.errorContainer,
+        color: theme.brightness == Brightness.dark
+            ? const Color(0xFF381A16)
+            : AppColors.errorContainer,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.error.withAlpha(120)),
       ),

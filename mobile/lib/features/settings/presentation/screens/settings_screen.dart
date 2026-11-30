@@ -27,13 +27,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.initState();
     // Default is true
     final prefs = ref.read(sharedPreferencesProvider);
-    _remindScheduleEnabled = prefs.getBool(AppConstants.kRemindScheduleKey) ?? true;
+    _remindScheduleEnabled =
+        prefs.getBool(AppConstants.kRemindScheduleKey) ?? true;
   }
 
   Future<void> _toggleRemindSchedule(bool value) async {
     final prefs = ref.read(sharedPreferencesProvider);
     if (value) {
-      final granted = await ref.read(reminderServiceProvider).requestPermission();
+      final granted = await ref
+          .read(reminderServiceProvider)
+          .requestPermission();
       if (!granted) {
         if (!mounted) return;
         setState(() {
@@ -101,14 +104,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final authState = ref.watch(authControllerProvider);
     final user = authState.user;
-    final isRemindOn = _remindScheduleEnabled ??
-        (ref.watch(sharedPreferencesProvider).getBool(AppConstants.kRemindScheduleKey) ?? true);
+    final isRemindOn =
+        _remindScheduleEnabled ??
+        (ref
+                .watch(sharedPreferencesProvider)
+                .getBool(AppConstants.kRemindScheduleKey) ??
+            true);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const AppHeader(
-        title: Text(AppStrings.settingsTitle),
-      ),
+      appBar: const AppHeader(title: Text(AppStrings.settingsTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -121,7 +126,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (user.tenHienThi != null && user.tenHienThi!.isNotEmpty) ...[
+                        if (user.tenHienThi != null &&
+                            user.tenHienThi!.isNotEmpty) ...[
                           Text(
                             user.tenHienThi!,
                             style: theme.textTheme.titleMedium?.copyWith(
@@ -191,8 +197,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 key: const ValueKey('settings_register_button'),
-                                onPressed: () => context.push(AppRoutes.register),
-                                icon: const Icon(Icons.person_add_outlined, size: 18),
+                                onPressed: () =>
+                                    context.push(AppRoutes.register),
+                                icon: const Icon(
+                                  Icons.person_add_outlined,
+                                  size: 18,
+                                ),
                                 label: const Text(AppStrings.registerButton),
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size(0, 48),
@@ -246,23 +256,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   if (kDebugMode) ...[
                     const SizedBox(height: 8),
-                    OutlinedButton.icon(
+                    FilledButton.icon(
                       key: const ValueKey('test_notification_button'),
                       onPressed: () async {
-                        await ref.read(reminderServiceProvider).showTestIn(const Duration(seconds: 10));
+                        await ref
+                            .read(reminderServiceProvider)
+                            .showTestIn(const Duration(seconds: 10));
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(AppStrings.testNotificationScheduled),
+                              content: Text(
+                                AppStrings.testNotificationScheduled,
+                              ),
                               duration: Duration(seconds: 2),
                             ),
                           );
                         }
                       },
-                      icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                      icon: const Icon(
+                        Icons.notifications_active_outlined,
+                        size: 18,
+                      ),
                       label: const Text(AppStrings.testNotificationButton),
-                      style: OutlinedButton.styleFrom(
+                      style: FilledButton.styleFrom(
                         minimumSize: const Size(double.infinity, 48),
+                        foregroundColor: Colors.white,
                       ),
                     ),
                   ],
