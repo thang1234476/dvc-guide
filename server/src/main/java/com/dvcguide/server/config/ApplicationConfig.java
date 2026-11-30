@@ -18,7 +18,7 @@ public class ApplicationConfig {
     @NotBlank
     private String baseUrl = "http://localhost:8000";
     @Min(1)
-    private int timeoutSeconds = 55;
+    private int timeoutSeconds = 900;
     private String apiKey = "";
 
     public String getApiKey() { return apiKey; }

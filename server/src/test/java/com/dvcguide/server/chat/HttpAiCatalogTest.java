@@ -20,10 +20,13 @@ class HttpAiCatalogTest {
         var server = MockRestServiceServer.bindTo(builder).build();
         var config = config();
         var client = new HttpAiServiceClient(builder.build(), config);
+        String payload = answer(2).replace("\"source_versions\":", "\"forms\":[{\"ten\":\"Tờ khai\",\"url\":\"https://example.test/form.pdf\"}],\"source_versions\":");
         server.expect(requestTo("http://ai.test/api/v1/rag/query")).andExpect(header("X-API-Key", "test-private-key"))
-                .andRespond(withSuccess(answer(2), MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess(payload, MediaType.APPLICATION_JSON));
         var query = new AiServiceClient.Query("Lệ phí?", List.of(), List.of(), List.of(new AiServiceClient.Version(1, "CODE", 2)));
-        assertThat(client.query(query).sourceCodes()).containsExactly("CODE");
+        var result = client.query(query);
+        assertThat(result.sourceCodes()).containsExactly("CODE");
+        assertThat(result.forms().get(0).name()).isEqualTo("Tờ khai");
         server.verify();
     }
 
@@ -34,6 +37,28 @@ class HttpAiCatalogTest {
         var client = new HttpAiServiceClient(builder.build(), config());
         server.expect(requestTo("http://ai.test/api/v1/rag/query")).andRespond(withSuccess(answer(1), MediaType.APPLICATION_JSON));
         var query = new AiServiceClient.Query("Lệ phí?", List.of(), List.of(), List.of(new AiServiceClient.Version(1, "CODE", 2)));
+        assertThatThrownBy(() -> client.query(query)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+    }
+
+    @Test
+    void pinnedQueriesAlsoRejectStaleVersions() {
+        var builder = RestClient.builder().baseUrl("http://ai.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new HttpAiServiceClient(builder.build(), config());
+        server.expect(requestTo("http://ai.test/api/v1/rag/query")).andRespond(withSuccess(answer(1), MediaType.APPLICATION_JSON));
+        var query = new AiServiceClient.Query("Lệ phí?", List.of(new AiServiceClient.Source(1, "CODE", "Tên", "Nội dung", 2)),
+                List.of(), List.of(new AiServiceClient.Version(1, "CODE", 2)));
+        assertThatThrownBy(() -> client.query(query)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+    }
+
+    @Test
+    void rejectsReferencesOutsideThePublishedCatalog() {
+        var builder = RestClient.builder().baseUrl("http://ai.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new HttpAiServiceClient(builder.build(), config());
+        String invalid = answer(2).replace("\"source_versions\":", "\"options\":[{\"ma\":\"UNKNOWN\",\"ten\":\"Bịa\"}],\"source_versions\":");
+        server.expect(requestTo("http://ai.test/api/v1/rag/query")).andRespond(withSuccess(invalid, MediaType.APPLICATION_JSON));
+        var query = new AiServiceClient.Query("Hỏi?", List.of(), List.of(), List.of(new AiServiceClient.Version(1, "CODE", 2)));
         assertThatThrownBy(() -> client.query(query)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
     }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { levels, ProcedureEditor, statuses } from './ProcedureEditor.jsx';
 import { EmptyState, Icon, PageHeading, Pagination, TableScroll } from './ui.jsx';
 import { downloadJson } from './procedureContent.js';
@@ -15,6 +15,14 @@ export function ProceduresPage({ request }) {
   const [notice, setNotice] = useState('');
   const [exporting, setExporting] = useState(false);
   const pendingEdit = useRef(null);
+  const [routeParams] = useSearchParams();
+  const targetId = routeParams.get('procedureId');
+  const openedTarget = useRef(null);
+  useEffect(() => {
+    if (fieldsReady && targetId && /^\d+$/.test(targetId) && openedTarget.current !== targetId) {
+      openedTarget.current = targetId; edit(Number(targetId), true);
+    }
+  }, [targetId, fieldsReady]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -103,6 +111,7 @@ export function ProceduresPage({ request }) {
       </PageHeading>
       {notice && <p className="notice" role="status">{notice}</p>}
       {editorError && <p className="error" role="alert">{editorError}</p>}
+      {editor?.detail?.procedure.status === 'dang_dung' && <p><Link className="button-link" to={`/admin/assistant?procedureId=${editor.detail.procedure.id}`}><Icon name="chat" />Hỏi trợ lý về thủ tục này</Link></p>}
       {editor?.loading && <p role="status">Đang tải thủ tục…</p>}
       {editor && !editor.loading &&
         <ProcedureEditor key={editor.detail?.procedure.id ?? 'new'} detail={editor.detail} fields={fields}

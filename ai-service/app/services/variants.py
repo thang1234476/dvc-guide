@@ -69,7 +69,7 @@ def last_user(history):
 
 # Câu hỏi nối tiếp: chỉ gồm từ hỏi và từ chỉ thuộc tính (giấy tờ, lệ phí, thời hạn, mẫu...), không có chủ đề riêng
 _QW = set('cho toi la gi nhung nao the muon biet xin giup hoi co khong duoc nua vay a va thi de lam nhu cua can ma con sao'.split())
-_ATTR = set('giay to ho phi le thoi han bao lau nhieu mau bieu tuc buoc quy trinh chuan bi nop o dau ai mat tien khai'.split())
+_ATTR = set('giay to ho phi le thoi han bao lau nhieu mau bieu tuc buoc quy trinh chuan bi nop o dau ai mat tien khai tuy than xuat trinh nhan ket qua mang doi chieu'.split())
 
 def is_followup(question):
     return len(set(fold(question).split()) - _QW - _ATTR) == 0

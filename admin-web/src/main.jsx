@@ -9,6 +9,7 @@ import { ImportProceduresPage } from './ImportProceduresPage.jsx';
 import { RagSourcesPage } from './RagSourcesPage.jsx';
 import { ChangeLogsPage } from './ChangeLogsPage.jsx';
 import { Icon } from './ui.jsx';
+import { AssistantPage } from './AssistantPage.jsx';
 import './styles.css';
 
 function Login({ onLogin, notice }) {
@@ -66,6 +67,7 @@ function Workspace({ profile, logout }) {
   const sections = [
     { path: '/admin/procedures', name: 'Thủ tục', icon: 'document' },
     { path: '/admin/imports', name: 'Nhập dữ liệu', icon: 'upload' },
+    { path: '/admin/assistant', name: 'Thử trợ lý AI', icon: 'chat' },
     { path: '/admin/ai-sources', name: 'Đồng bộ RAG', icon: 'refresh' },
     { path: '/admin/change-logs', name: 'Lịch sử thay đổi', icon: 'history' },
   ];
@@ -189,6 +191,7 @@ function App() {
         <Route index element={<Navigate to="procedures" replace />} />
         <Route path="procedures" element={<ProceduresPage request={request} />} />
         <Route path="imports" element={<ImportProceduresPage request={request} />} />
+        <Route path="assistant" element={<AssistantPage request={request} />} />
         <Route path="ai-sources" element={<RagSourcesPage request={request} />} />
         <Route path="change-logs" element={<ChangeLogsPage request={request} />} />
         <Route path="accounts" element={profile?.role === 'admin' ? <AdminAccountsPage request={request} /> : <MissingPage forbidden />} />

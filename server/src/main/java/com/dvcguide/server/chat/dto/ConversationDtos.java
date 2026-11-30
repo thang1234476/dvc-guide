@@ -33,7 +33,12 @@ public final class ConversationDtos {
     }
 
     public record MessageView(long id, MessageRole role, String content, AnswerStatus answerStatus,
-                              List<String> sourceCodes, Instant createdAt, RatingView rating) {}
+                              List<String> sourceCodes, Instant createdAt, RatingView rating, AssistantData assistant) {}
+
+    public record ProcedureLink(int id, String code, String name, int version, String detailUrl) {}
+    public record AssistantData(String state, String flow, String answerScope, String detailsHint,
+                                List<ProcedureLink> procedures, List<ProcedureLink> options,
+                                List<ProcedureLink> related, List<com.dvcguide.server.integration.ai.AiServiceClient.FormLink> forms) {}
 
     public record RatingView(boolean helpful, String notes) {}
 

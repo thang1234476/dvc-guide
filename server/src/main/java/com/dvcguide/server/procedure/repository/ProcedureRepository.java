@@ -15,6 +15,9 @@ import com.dvcguide.server.common.model.ProcedureStatus;
 
 public interface ProcedureRepository extends JpaRepository<Procedure, Integer> {
     Optional<Procedure> findByMaThuTuc(String code);
+    List<Procedure> findByMaThuTucInAndTrangThai(Collection<String> codes, ProcedureStatus status);
+    @Query("select p.id from Procedure p order by p.id")
+    List<Integer> allIds();
     List<Procedure> findByTrangThaiOrderById(ProcedureStatus status);
 
     @Query("""

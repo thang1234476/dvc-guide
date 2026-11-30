@@ -2,6 +2,14 @@
 
 FastAPI nhận câu hỏi và danh sách phiên bản thủ tục đang áp dụng từ Spring Boot. RAG tìm kiếm bằng FAISS + BM25 + reranker, dựng ngữ cảnh rồi gọi Ollama. Backend tự gửi thay đổi thủ tục sang AI-service và thử lại khi mất kết nối. [Hướng dẫn nhập dữ liệu và đồng bộ RAG](../docs/import-rag-sync.md)
 
+## Model tthc-v3
+
+Thành viên cài trên máy mới xem [hướng dẫn cài model và AI-service, gồm Windows/WSL2](/home/thawn/worksapce/DVC/docs/huong-dan-cai-model-va-ai-service.md).
+
+Trên laptop đã xuất runtime v3, chạy `bash scripts/run-ai-v3.sh`. Script dùng Python tại `~/tthc/venv`, model `tthc-v3:q8`, kiểm tra hash runtime và chạy một worker. Không dùng lại renderer cũ hoặc ép ghi đè bằng installer khác phiên bản. Xem [hướng dẫn tích hợp và đánh giá v3](/home/thawn/worksapce/DVC/docs/ai-v3-integration.md).
+
+Nhánh `source_*` trích nội dung từ dữ liệu hiện tại; các nhánh khác có thể gọi model. Không tính mọi phản hồi HTTP 200 là một câu trả lời đúng do model sinh. Đáp án bị cắt do hết token trả HTTP 503; vượt ngân sách context trả 422. CPU có thể cần thời gian dài hơn timeout mặc định backend/Flutter, nên cần kiểm tra cấu hình toàn luồng.
+
 ## Chạy riêng
 
 Chạy từ thư mục `ai-service/`.

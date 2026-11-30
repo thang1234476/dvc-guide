@@ -37,8 +37,18 @@ export function RagSourcesPage({ request }) {
     finally { setBusy(false); }
   }
 
+  async function retryAll() {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const message = await request('/admin/rag/sync-all', { method: 'POST' });
+      setNotice(message); setQuery(previous => ({ ...previous, revision: previous.revision + 1 }));
+    } catch (failure) { setError(failure.message); }
+    finally { setBusy(false); }
+  }
+
   return <>
     <PageHeading title="Đồng bộ nguồn RAG" eyebrow="DỮ LIỆU AI" description="Theo dõi dữ liệu thủ tục được sử dụng để tìm kiếm và trả lời câu hỏi.">
+      <button className="primary" disabled={busy || !rows?.totalElements} onClick={retryAll}><Icon name="refresh" />Đồng bộ tất cả</button>
       <button disabled={busy || !rows?.items.length} onClick={() => retry(rows.items)}><Icon name="refresh" />Đồng bộ lại trang này</button>
     </PageHeading>
     {error && <p className="error" role="alert">{error}</p>}

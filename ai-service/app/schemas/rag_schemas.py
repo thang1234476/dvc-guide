@@ -58,7 +58,16 @@ class GeneratedAnswer(BaseModel):
     answer: AnswerText
     source_codes: list[ProcedureCode] = Field(max_length=3)
 
+class ProcedureReference(BaseModel):
+    code: ProcedureCode
+    title: str
+    procedure_id: int | None = None
+    version: int | None = None
+
 class QueryResponse(GeneratedAnswer):
+    answer_scope: Literal['focused', 'overview'] = 'focused'
+    details_hint: str | None = None
+    procedure_refs: list[ProcedureReference] = Field(default_factory=list)
     how: Literal['answered', 'gate', 'guard']
     latency_ms: int = Field(ge=0)
     model: str | None = Field(default=None, max_length=50)

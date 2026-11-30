@@ -238,6 +238,8 @@ class Retriever:
                 part = miss[s:s + 16]
                 for i, v in zip(part, self.embed([texts[i] for i in part])):
                     self._vec[hashes[i]] = v
+                if (s + len(part)) % 160 == 0 or s + len(part) == len(miss):
+                    self.log(f'Đã tính vector {s + len(part)}/{len(miss)} đoạn mới')
         for h, t in zip(hashes, texts):
             if h not in self._tokc:
                 self._tokc[h] = self.tok(t)

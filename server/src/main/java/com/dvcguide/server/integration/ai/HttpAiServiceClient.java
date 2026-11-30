@@ -63,13 +63,21 @@ public class HttpAiServiceClient implements AiServiceClient {
                 || (result.model() != null && result.model().length() > 50)) {
             throw unavailable(null);
         }
-        if (request.sources().isEmpty() && !result.sourceCodes().isEmpty()) {
+        if (request.allowedProcedures() != null && !result.sourceCodes().isEmpty()) {
             if (request.allowedProcedures() == null || result.sourceVersions() == null
                     || !request.allowedProcedures().containsAll(result.sourceVersions())
                     || !result.sourceVersions().stream().map(Version::code).collect(Collectors.toSet()).containsAll(result.sourceCodes())) {
                 throw unavailable(null);
             }
         }
+        var catalogCodes = request.allowedProcedures() == null ? availableCodes : request.allowedProcedures().stream().map(Version::code).collect(Collectors.toSet());
+        var references = java.util.stream.Stream.concat(
+                result.options() == null ? java.util.stream.Stream.<Reference>empty() : result.options().stream(),
+                result.related() == null ? java.util.stream.Stream.<Reference>empty() : result.related().stream()).toList();
+        if (references.stream().anyMatch(ref -> ref == null || !catalogCodes.contains(ref.code()))
+                || (result.status() != null && !java.util.Set.of("answered", "need_choice", "no_info").contains(result.status()))
+                || (result.status() != null && (result.how() == AnswerStatus.answered) != "answered".equals(result.status()))
+                || (result.answerScope() != null && !java.util.Set.of("focused", "overview").contains(result.answerScope()))) throw unavailable(null);
         return result;
     }
 

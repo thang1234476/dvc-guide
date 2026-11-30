@@ -52,7 +52,7 @@ springdoc:
 integration:
   ai-service:
     base-url: ${AI_SERVICE_URL:http://localhost:8000}
-    timeout-seconds: ${AI_SERVICE_TIMEOUT_SECONDS:55}
+    timeout-seconds: ${AI_SERVICE_TIMEOUT_SECONDS:900}
     api-key: ${AI_SERVICE_API_KEY:}
   rag-sync:
     enabled: ${RAG_SYNC_ENABLED:true}
