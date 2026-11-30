@@ -35,7 +35,7 @@ function Login({ onLogin, notice }) {
   return (
     <main className="login">
       <section className="panel" aria-labelledby="login-title">
-        <div className="login-brand"><span className="brand-mark"><Icon name="document" /></span><p className="brand">DVC Guide</p></div>
+        <div className="login-brand"><span className="brand-mark"><img src="/dvc-mark.svg" width="26" height="26" alt="" /></span><p className="brand">DVC Guide</p></div>
         <p className="eyebrow">KHÔNG GIAN QUẢN TRỊ</p>
         <h1 id="login-title">Đăng nhập quản trị</h1>
         <p className="muted login-description">Đăng nhập để quản lý thủ tục, dữ liệu và tài khoản của hệ thống.</p>
@@ -95,7 +95,7 @@ function Workspace({ profile, logout }) {
         <div className="shell topbar">
           <div className="brand-area">
             <button ref={menuButton} className="menu-toggle icon-button" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="workspace-navigation" onClick={() => setMenuOpen(value => !value)} onKeyDown={closeMenuOnEscape}><Icon name={menuOpen ? 'close' : 'menu'} /></button>
-            <Link className="brand brand-link" to="/admin"><span className="brand-mark"><Icon name="document" /></span><span>DVC Guide<small>QUẢN TRỊ HỆ THỐNG</small></span></Link>
+            <Link className="brand brand-link" to="/admin"><span className="brand-mark"><img src="/dvc-mark.svg" width="26" height="26" alt="" /></span><span>DVC Guide<small>QUẢN TRỊ HỆ THỐNG</small></span></Link>
           </div>
           <div className="account">
             <NavLink className="account-link" to="/admin/me" aria-label="Tài khoản của tôi" title="Tài khoản của tôi">
