@@ -61,6 +61,18 @@ class ApiAuthRepository implements AuthRepository {
     );
   }
 
+
+  @override
+  Future<AuthUser> loginWithGoogle({required String idToken}) {
+    return _guard(() async {
+      final res = await _dio.post('/api/v1/auth/google', data: {
+        'idToken': idToken,
+        'device': _device,
+      });
+      return _saveSession(_data(res));
+    });
+  }
+
   @override
   Future<void> logout() async {
     try {

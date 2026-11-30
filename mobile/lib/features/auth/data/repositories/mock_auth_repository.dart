@@ -130,6 +130,14 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthUser> loginWithGoogle({required String idToken}) async {
+    throw const AuthException(
+      AuthErrorCode.khac,
+      'Đăng nhập Google chưa hỗ trợ ở chế độ mock.',
+    );
+  }
+
+  @override
   Future<void> logout() async {
     await Future.delayed(const Duration(milliseconds: 200));
     await tokenStorage.clear();

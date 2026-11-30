@@ -60,7 +60,7 @@ class EmptyStateWidget extends StatelessWidget {
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 24),
-              FilledButton.tonal(
+              FilledButton(
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(120, 48),

@@ -24,6 +24,8 @@ abstract class AuthRepository {
     required String matKhau,
   });
 
+  Future<AuthUser> loginWithGoogle({required String idToken});
+
   Future<void> logout();
 
   Future<AuthUser?> currentUser();
