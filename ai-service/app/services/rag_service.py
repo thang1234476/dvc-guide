@@ -4,6 +4,7 @@ import logging
 import os
 from pathlib import Path
 import re
+import uuid
 from time import perf_counter
 
 from fastapi import HTTPException
@@ -11,9 +12,11 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.core.rules import NO_INFO, K, build_msgs
+from app.integrations.v3_runtime import V3Runtime, ContextBudgetExceeded
+from app.services.source_answers import source_answer, workflow_fallback, direct_source_pid, is_overview
 from app.core.config import settings
-from app.integrations.ollama.client import OllamaClient
-from app.schemas.rag_schemas import GeneratedAnswer, QueryRequest, QueryResponse, SourceVersion
+from app.integrations.ollama.client import OllamaClient, OllamaOutputIncomplete
+from app.schemas.rag_schemas import GeneratedAnswer, QueryRequest, QueryResponse, SourceVersion, ProcedureReference
 from app.services.retrieval import Retriever
 from app.services.verify import verify_answer
 from app.services.response_meta import cited_pids, variant_options, variant_options_text
@@ -24,8 +27,13 @@ FILE_INTENT = re.compile(r"\b(ho so|giay to|chuan bi|thanh phan|mau|to khai)\b")
 
 
 class RagService:
-    def __init__(self, ollama: OllamaClient, retriever=None):
+    def __init__(self, ollama: OllamaClient, retriever=None, runtime=None):
         self._ollama = ollama
+        self.runtime = runtime
+        assets = os.getenv('TTHC_RUNTIME_ASSETS', '').strip()
+        if self.runtime is None and (assets or ollama.model.startswith('tthc-v3:')):
+            self.runtime = V3Runtime(assets or str(Path.home() / 'AI-Storage/runtime/tthc-v3/runtime_assets'), ollama.model)
+        self._trace = {}
         self._keys = {
             x.strip()
             for x in os.getenv("TTHC_API_KEYS", settings.tthc_api_keys).split(",")
@@ -67,7 +75,7 @@ class RagService:
         )
         self._lock = asyncio.Lock()
         self._wait = int(os.getenv("TTHC_QUEUE_WAIT", "120"))
-        self._log_path = root / "logs/requests.jsonl"
+        self._log_path = Path(os.getenv("TTHC_LOG_DIR", str(root / "logs"))) / "requests.jsonl"
         self._log_path.parent.mkdir(parents=True, exist_ok=True)
         self.log.info(
             "Sẵn sàng: %d thủ tục, TAU=%.4f",
@@ -80,17 +88,33 @@ class RagService:
             "rag_enabled": True,
             "procedures": len(self.rag.state.by_id),
             "tau": self.tau,
+            "prompt_version": getattr(self.runtime, "version", "legacy"),
             "model": self._ollama.model,
             **await self._ollama.health(),
         }
 
     async def query(self, request: QueryRequest, x_api_key=None):
         self.authorize(x_api_key)
+        waiting = perf_counter()
         await self._acquire()
+        self._trace = {'request_id': uuid.uuid4().hex, 'queue_ms': elapsed_ms(waiting)}
+        started = perf_counter()
+        result = None
         try:
-            return await self._query_locked(request)
+            result = await self._query_locked(request)
+            return result
+        except Exception as error:
+            self._trace['error_type'] = type(error).__name__
+            raise
         finally:
-            self._lock.release()
+            record = {'question': request.question, 'latency_ms': elapsed_ms(started),
+                      'how': result.how if result else 'error',
+                      'flow': result.flow if result else 'error', **self._trace}
+            try:
+                with self._log_path.open('a', encoding='utf-8') as f:
+                    f.write(json.dumps(record, ensure_ascii=False) + '\n')
+            finally:
+                self._lock.release()
 
     def authorize(self, x_api_key):
         if x_api_key not in self._keys:
@@ -120,6 +144,18 @@ class RagService:
             )
 
     async def _query_locked(self, request):
+        if request.sources and self.runtime is not None:
+            view = self.rag.scoped_state(request.allowed_procedures).by_id
+            for source in request.sources:
+                proc = view.get(source.code)
+                sync = (proc or {}).get('_sync', {})
+                if proc is None or (source.version is not None and
+                        (sync.get('procedure_id'), sync.get('version')) != (source.procedure_id, source.version)):
+                    raise HTTPException(409, 'Nguồn chưa đồng bộ đúng phiên bản. Hãy đồng bộ RAG và mở lại thủ tục.')
+            codes = list(dict.fromkeys(s.code for s in request.sources))
+            if request.procedure_id and request.procedure_id not in codes:
+                raise HTTPException(409, 'Thủ tục được chọn không khớp nguồn được cung cấp.')
+            request = request.model_copy(update={'sources': [], 'procedure_id': request.procedure_id or (codes[0] if len(codes) == 1 else '')})
         if request.sources:
             result = await self._legacy_query(request)
             result.status = (
@@ -132,25 +168,21 @@ class RagService:
         else:
             result = await self._rag_query(request)
 
-        with self._log_path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({
-                "question": request.question,
-                "how": result.how,
-                "flow": result.flow,
-                "latency_ms": result.latency_ms,
-            }, ensure_ascii=False) + "\n")
         return result
 
     async def _rag_query(self, body):
         started = perf_counter()
         q = body.question.strip()
-        if not q or len(q) > 500:
+        if not q or len(q) > 2000:
             raise HTTPException(
-                400, "Câu hỏi rỗng hoặc dài quá 500 ký tự"
+                400, "Câu hỏi rỗng hoặc dài quá 2000 ký tự"
             )
 
         view = self.rag.scoped_state(body.allowed_procedures)
         by_id0 = view.by_id
+        if body.procedure_id and body.procedure_id not in by_id0:
+            return QueryResponse(answer='Thủ tục được chọn chưa có trong nguồn đang áp dụng hoặc chưa đồng bộ đúng phiên bản. Hãy mở lại thủ tục sau khi cập nhật RAG.',
+                                 source_codes=[], how='gate', status='no_info', flow='excluded', latency_ms=elapsed_ms(started), model=self._ollama.model)
         history = [turn.model_dump() for turn in body.history]
         for turn in history:
             refs = []
@@ -171,7 +203,7 @@ class RagService:
             TF.xin_mau, q, by_id0,
             procedure_id=body.procedure_id,
             history=history,
-            retrieve=lambda text: self.rag.search(text, state=view)[0],
+            retrieve=lambda text: self._search(text, view)[0],
             groups=groups,
         )
         how, reason, answer, top = "", "", NO_INFO, None
@@ -216,7 +248,7 @@ class RagService:
                 )
             else:
                 pids, best, by_id = await run_in_threadpool(
-                    self.rag.search, rq, view
+                    self._search, rq, view
                 )
                 top = best[pids[0]] if pids else None
                 passed = top is not None and top >= self.tau
@@ -241,76 +273,13 @@ class RagService:
             elif not passed:
                 how = "gate"
             else:
-                used = pids[:K]
-                msgs = build_msgs(q, used, by_id)
-                raw = await self._ollama.chat(msgs)
-
-                if NO_INFO in raw and len(pids) > 1:
-                    used = pids[:1]
-                    msgs = build_msgs(q, used, by_id, k=1)
-                    raw = await self._ollama.chat(msgs)
-
-                if NO_INFO in raw:
-                    how = "model"
-                    if top >= self.related_min:
-                        related = [
-                            {"ma": p, "ten": by_id[p]["ten"]}
-                            for p in pids[:3]
-                        ]
-                        answer = (
-                            NO_INFO
-                            + "\n\nCác thủ tục gần nhất trong hệ thống:\n"
-                            + "\n".join(
-                                "- " + r["ten"] for r in related
-                            )
-                        )
-                else:
-                    ok, reason = verify_answer(
-                        raw, msgs[1]["content"],
-                        [by_id[p]["ten"] for p in used],
-                    )
-                    if ok:
-                        used = cited_pids(raw, used, by_id)
-                        if not used:
-                            ok, reason = False, "Không xác định được nguồn trích dẫn"
-                    if not ok:
-                        how = "guard"
-                    else:
-                        how, answer = "answered", raw
-                        opts = (
-                            [] if chosen else TV.variants_of(
-                                used[0], rq, by_id
-                            )
-                        )
-                        if opts:
-                            options = variant_options(opts, by_id)
-                            answer = (
-                                TV.assumption_text(
-                                    by_id[used[0]]["ten"]
-                                )
-                                + "\n\n" + raw + "\n\n"
-                                + variant_options_text(options, by_id)
-                            )
-                        else:
-                            note = (
-                                "" if chosen else TV.variant_note(
-                                    rq, used[0], pids, by_id
-                                )
-                            )
-                            answer = raw + (
-                                "\n\n" + note if note else ""
-                            )
-                        sources = [
-                            {"ma": p, "ten": by_id[p]["ten"]}
-                            for p in used
-                        ]
-                        if FILE_INTENT.search(TF.fold(q)):
-                            forms = TF.mau_cua_thu_tuc(
-                                used[0], by_id
-                            )["mau"]
+                outcome = await self._answer_selected(q, rq, pids, by_id, chosen, top)
+                how, reason, answer = outcome['how'], outcome['reason'], outcome['answer']
+                sources, forms = outcome['sources'], outcome['forms']
+                options, related = outcome['options'], outcome['related']
 
         status = (
-            "answered" if how in ("answered", "form")
+            "answered" if how in ("answered", "form") or how.startswith("source_")
             else "need_choice" if how in ("choose", "form_ask")
             else "no_info"
         )
@@ -319,9 +288,15 @@ class RagService:
             else "guard" if how == "guard"
             else "gate"
         )
+        self._trace.update(reason=reason, selected_codes=[s["ma"] for s in sources], top_score=top)
         self.log.info("flow=%s reason=%s", how, reason)
         return QueryResponse(
             answer=answer,
+            answer_scope='overview' if how == 'source_dossier_overview' or is_overview(q) else 'focused',
+            details_hint='Mở Xem chi tiết để xem nội dung đầy đủ từ database.' if sources else None,
+            procedure_refs=[ProcedureReference(code=s['ma'], title=by_id0[s['ma']]['ten'],
+                procedure_id=by_id0[s['ma']].get('_sync', {}).get('procedure_id'),
+                version=by_id0[s['ma']].get('_sync', {}).get('version')) for s in sources],
             source_codes=[s["ma"] for s in sources],
             source_versions=[SourceVersion(procedure_id=by_id0[s['ma']]['_sync']['procedure_id'],
                                            code=s['ma'], version=by_id0[s['ma']]['_sync']['version'])
@@ -334,6 +309,130 @@ class RagService:
             related=related, followup=followup,
             chosen=chosen, pinned=pinned, top_score=top,
         )
+
+
+    def _search(self, query, view):
+        started = perf_counter()
+        pids, scores, by_id = self.rag.search(query, state=view)
+        self._trace.setdefault('retrieval', []).append({
+            'query': query, 'latency_ms': elapsed_ms(started),
+            'candidates': [{'code': p, 'score': scores[p]} for p in pids]})
+        return pids, scores, by_id
+
+    async def _generate(self, messages):
+        started = perf_counter()
+        try:
+            raw = await self._ollama.chat(messages)
+            self._trace.setdefault('generation', []).append(getattr(raw, 'metadata', {}))
+            if os.getenv('TTHC_TRACE_CONTEXT') == '1':
+                self._trace.setdefault('raw_answers', []).append(str(raw))
+            return raw
+        except OllamaOutputIncomplete as error:
+            self._trace.setdefault('generation', []).append(error.metadata)
+            if os.getenv('TTHC_TRACE_CONTEXT') == '1':
+                self._trace.setdefault('raw_answers', []).append(error.partial)
+            raise
+        finally:
+            self._trace['generation_ms'] = self._trace.get('generation_ms', 0) + elapsed_ms(started)
+
+    def _messages(self, q, used, by_id):
+        if self.runtime is None:
+            return build_msgs(q, used, by_id, k=len(used))
+        try:
+            messages, meta = self.runtime.messages(q, used, by_id,
+                num_ctx=getattr(self._ollama, 'num_ctx', 8192),
+                num_predict=getattr(self._ollama, 'num_predict', 900))
+        except ContextBudgetExceeded as error:
+            self.log.info('context_budget_exceeded=%s', error)
+            raise HTTPException(422, 'Cần nhiều thông tin để trả lời câu này. Bạn chọn một thủ tục hoặc hỏi riêng từng nội dung.') from error
+        self._trace['prompt_meta'] = meta
+        if os.getenv('TTHC_TRACE_CONTEXT') == '1':
+            self._trace['messages'] = messages
+        return messages
+
+
+    def _verify(self, raw, q, msgs, used, by_id):
+        if os.getenv('TTHC_TRACE_CONTEXT') == '1':
+            self._trace['verification_messages'] = msgs
+        if self.runtime is not None:
+            return self.runtime.verify(raw, q, msgs, used, by_id)
+        suffix = '\n\nCÂU HỎI: ' + q
+        context = msgs[-1]['content']
+        if not context.endswith(suffix):
+            raise RuntimeError('Unexpected prompt shape')
+        return verify_answer(raw, context[:-len(suffix)], [by_id[p]['ten'] for p in used])
+
+
+    async def _answer_selected(self, q, rq, pids, by_id, chosen, top):
+        result = {'how': 'guard', 'reason': '',
+                  'answer': 'Chưa đủ căn cứ để xác minh đầy đủ câu trả lời. Bạn có thể hỏi cụ thể hơn hoặc xem chi tiết thủ tục.',
+                  'sources': [], 'forms': [], 'options': [], 'related': []}
+        used = pids[:K]
+        raw, flow, msgs = None, 'answered', None
+        if self.runtime is not None:
+            direct_pid = direct_source_pid(q, pids[:K], by_id, chosen)
+            direct = source_answer(q, by_id[direct_pid], self.runtime.core) if direct_pid else None
+            if direct is not None:
+                candidate = [direct_pid]
+                evidence = self.runtime.evidence_messages(q, candidate, by_id)
+                ok, reason = self._verify(direct.answer, q, evidence, candidate, by_id)
+                if ok:
+                    used, raw, msgs, flow = candidate, direct.answer, evidence, direct.flow
+                    if direct.warnings:
+                        self.log.warning('source_data_warnings=%s', direct.warnings)
+                else:
+                    self.log.info('source_excerpt_rejected=%s', reason)
+        if raw is None:
+            msgs = self._messages(q, used, by_id)
+            raw = await self._generate(msgs)
+            if raw.strip() == NO_INFO and len(pids) > 1:
+                used = pids[:1]
+                msgs = self._messages(q, used, by_id)
+                raw = await self._generate(msgs)
+        if raw.strip() == NO_INFO:
+            result.update(how='model', answer=NO_INFO)
+            if top >= self.related_min:
+                result['related'] = [{'ma': p, 'ten': by_id[p]['ten']} for p in pids[:3]]
+                result['answer'] += '\n\nCác thủ tục gần nhất trong hệ thống:\n' + '\n'.join(
+                    '- ' + r['ten'] for r in result['related'])
+            return result
+        if NO_INFO in raw:
+            result['reason'] = 'Đáp án trộn câu từ chối với nội dung khác'
+            return result
+        ok, reason = self._verify(raw, q, msgs, used, by_id)
+        if not ok:
+            result['reason'] = reason
+            return result
+        used = cited_pids(raw, used, by_id)
+        if not used:
+            result['reason'] = 'Không xác định được nguồn trích dẫn'
+            return result
+        if self.runtime is not None and len(used) == 1 and flow == 'answered':
+            fallback = source_answer(q, by_id[used[0]], self.runtime.core) or workflow_fallback(q, raw, by_id[used[0]])
+            if fallback is not None:
+                evidence = self.runtime.evidence_messages(q, used, by_id)
+                ok, reason = self._verify(fallback.answer, q, evidence, used, by_id)
+                if not ok:
+                    result['reason'] = reason
+                    return result
+                raw, flow = fallback.answer, fallback.flow
+        answer = raw
+        opts = [] if chosen else TV.variants_of(used[0], rq, by_id)
+        if opts:
+            result['options'] = variant_options(opts, by_id)
+            answer = (TV.assumption_text(by_id[used[0]]['ten']) + '\n\n' + raw + '\n\n'
+                      + variant_options_text(result['options'], by_id))
+        else:
+            note = '' if chosen else TV.variant_note(rq, used[0], pids, by_id)
+            if note:
+                answer += '\n\n' + note
+        if len(answer) > 12000:
+            raise HTTPException(422, 'Nội dung trả lời quá dài. Bạn hỏi riêng từng nội dung hoặc chọn một thủ tục cụ thể.')
+        result.update(how=flow, answer=answer,
+                      sources=[{'ma': p, 'ten': by_id[p]['ten']} for p in used])
+        if FILE_INTENT.search(TF.fold(q)):
+            result['forms'] = TF.mau_cua_thu_tuc(used[0], by_id)['mau']
+        return result
 
 
     async def _legacy_query(self, request: QueryRequest) -> QueryResponse:

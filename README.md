@@ -89,6 +89,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 - [Cấu trúc dự án](docs/project-structure.md)
 - [Quy tắc coding](docs/coding-conventions.md)
 - [Hướng dẫn phát triển](docs/development-guide.md)
+- [Hỏi đáp AI và xem chi tiết thủ tục](/home/thawn/worksapce/DVC/docs/assistant-answer-details.md)
 
 ## Trạng thái
 

@@ -49,6 +49,15 @@ public class AdminRagSyncController {
         })));
     }
 
+    @PostMapping("/sync-all")
+    @Transactional
+    public ApiResponse<String> retryAll() {
+        var ids = procedures.allIds();
+        if (ids.size() > 10000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Danh mục vượt giới hạn đồng bộ một lần.");
+        for (var id : ids) procedures.lockById(id).ifPresent(sync::enqueue);
+        return ApiResponse.success("Đã đưa vào hàng đợi đồng bộ.", "Đã đưa " + ids.size() + " thủ tục vào hàng đợi đồng bộ.");
+    }
+
     @PostMapping("/sync")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Transactional

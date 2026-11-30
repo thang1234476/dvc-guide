@@ -92,7 +92,7 @@ Mở **Đồng bộ RAG**, URL `/admin/ai-sources`. Trang tự cập nhật mỗ
 | Đồng bộ lỗi | Xem thông báo; kiểm tra địa chỉ, khóa và dịch vụ AI. Hệ thống tự thử lại; có thể bấm thử ngay |
 | Đã gỡ khỏi RAG | Bản nháp hoặc thủ tục ngừng áp dụng đã được loại khỏi chỉ mục |
 
-Cột **DB/RAG** cho biết hai phiên bản; số đoạn là số đoạn AI-service đã xác nhận. **Đồng bộ lại trang này** đưa tối đa 20 thủ tục đang hiển thị vào hàng đợi. Có thể đồng bộ lại bản ghi đã thành công để dựng lại chỉ mục.
+Cột **DB/RAG** cho biết hai phiên bản; số đoạn là số đoạn AI-service đã xác nhận. **Đồng bộ tất cả** đưa toàn bộ danh mục vào hàng đợi, gồm cả bản nháp/ngừng áp dụng để gỡ nguồn tương ứng. **Đồng bộ lại trang này** đưa tối đa 20 thủ tục đang hiển thị vào hàng đợi. Có thể đồng bộ lại bản ghi đã thành công để dựng lại chỉ mục.
 
 ## 5. Luồng dữ liệu và tránh trả lời từ nguồn cũ
 
@@ -127,6 +127,7 @@ Thao tác xóa trên admin hiện là **Ngừng áp dụng**, giữ hồ sơ và
 | `POST /api/v1/admin/imports/confirm` | `request` là nội dung đã xem trước, `expectedVersions` là mã → phiên bản cũ (0 nếu thêm mới) |
 | `GET /api/v1/admin/rag/sources?page=0&size=20` | Danh sách trạng thái |
 | `POST /api/v1/admin/rag/sync` | `targets: [{procedureId, expectedVersion}]`; đưa lại vào hàng đợi |
+| `POST /api/v1/admin/rag/sync-all` | Đưa toàn bộ danh mục hiện tại vào hàng đợi đồng bộ; yêu cầu quyền quản trị |
 | `PUT /api/v1/rag/procedures/{id}` | API nội bộ AI-service; `version`, `code`, `active`, `procedure` và header `X-API-Key` |
 
 Các API admin dùng cùng phiên đăng nhập và CSRF của web admin. HTTP Basic dùng được khi không gửi kèm cookie phiên.

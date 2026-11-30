@@ -1,5 +1,6 @@
 export function Icon({ name, className = '', ...props }) {
   const paths = {
+    chat: <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-3 2 1-6a8.5 8.5 0 1 1 19-4.5Z" />,
     document: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></>,
     upload: <><path d="M12 16V3m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></>,
     download: <><path d="M12 3v13m-4-4 4 4 4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,

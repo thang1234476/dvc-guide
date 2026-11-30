@@ -45,6 +45,7 @@ public class ConversationService {
     private final UserAccountRepository users;
     private final ProcedureService procedures;
     private final ObjectMapper json;
+    private final AssistantPresentation presentation;
 
     record ChatSnapshot(Integer procedureId, Long latestMessageId, List<AiServiceClient.Turn> history) {}
 
@@ -101,7 +102,7 @@ public class ConversationService {
         var turns = new ArrayList<>(messages.findTop6ByHoiThoaiIdAndVaiTroInAndNoiDungIsNotNullOrderByIdDesc(
                         id, List.of(MessageRole.user, MessageRole.assistant)).stream()
                 .filter(message -> !message.getNoiDung().isBlank())
-                .map(message -> new AiServiceClient.Turn(message.getVaiTro().name(), limitText(message.getNoiDung(), 1000)))
+                .map(message -> new AiServiceClient.Turn(message.getVaiTro().name(), limitText(message.getNoiDung(), 1000), sourceCodes(message.getNguonTrichDan())))
                 .toList());
         Collections.reverse(turns);
         return new ChatSnapshot(conversation.getThuTucId(), latestMessageId, turns);
@@ -120,6 +121,7 @@ public class ConversationService {
         Message userMessage = newMessage(id, MessageRole.user, question);
         messages.save(userMessage);
         Message reply = newMessage(id, MessageRole.assistant, answer.answer());
+        reply.setThamSo(json.valueToTree(presentation.present(answer)));
         reply.setTrangThaiTraLoi(answer.how());
         reply.setNguonTrichDan(json.valueToTree(answer.sourceCodes()));
         reply.setDoTreMs(answer.latencyMs());
@@ -169,17 +171,18 @@ public class ConversationService {
     }
 
     private MessageView viewMessage(Message message, RatingView rating) {
-        var codes = new ArrayList<String>();
-        JsonNode sources = message.getNguonTrichDan();
-        if (sources != null && sources.isArray()) {
-            sources.forEach(source -> {
-                if (source.isTextual()) {
-                    codes.add(source.textValue());
-                }
-            });
-        }
+        var codes = sourceCodes(message.getNguonTrichDan());
         return new MessageView(message.getId(), message.getVaiTro(), message.getNoiDung(),
-                message.getTrangThaiTraLoi(), codes, message.getTaoLuc(), rating);
+                message.getTrangThaiTraLoi(), codes, message.getTaoLuc(), rating,
+                message.getVaiTro() == MessageRole.assistant ? presentation.restore(message.getThamSo(), codes) : null);
+    }
+
+    private static List<String> sourceCodes(JsonNode sources) {
+        var codes = new ArrayList<String>();
+        if (sources != null && sources.isArray()) sources.forEach(source -> {
+            if (source.isTextual()) codes.add(source.textValue());
+        });
+        return List.copyOf(codes);
     }
 
     private RatingView viewRating(MessageRating rating) {

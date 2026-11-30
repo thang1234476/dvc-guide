@@ -1,0 +1,321 @@
+{
+  "date": "2026-11-30",
+  "database": "isolated H2 in memory",
+  "model": "tthc-v3:q8",
+  "checks": [
+    {
+      "name": "Admin session and CSRF login",
+      "passed": true,
+      "data": null
+    },
+    {
+      "name": "Import full source to database",
+      "passed": true,
+      "data": {
+        "id": 1,
+        "code": "1.000894"
+      }
+    },
+    {
+      "name": "Automatic RAG sync",
+      "passed": true,
+      "data": {
+        "procedureId": 1,
+        "code": "1.000894",
+        "name": "Thủ tục đăng ký kết hôn",
+        "procedureVersion": 1,
+        "indexedVersion": 1,
+        "publicationStatus": "dang_dung",
+        "status": "UP_TO_DATE",
+        "chunkCount": 26,
+        "attempts": 1,
+        "message": null,
+        "indexedAt": "2026-11-30T11:31:28.427268Z",
+        "nextAttemptAt": "2026-11-30T11:31:27.503275Z"
+      }
+    },
+    {
+      "name": "Concise dossier overview with database detail reference",
+      "passed": true,
+      "data": {
+        "answer": "Tóm tắt các mục hồ sơ trong dữ liệu nguồn (áp dụng tùy trường hợp):\nGiấy tờ phải xuất trình:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n- Giấy tờ có giá trị chứng minh thông tin về cư trú trong trường hợp cơ quan đăng ký hộ tịch không thể khai thác được thông tin về nơi cư trú của công dân theo các phương thức quy định tại khoản 2 Điều 14 Nghị định số 104/2022/NĐ-CP ngày 21/12/2022 của Chính phủ.\n- Trường hợp gửi hồ sơ qua hệ thống bưu chính thì phải gửi kèm theo bản sao có chứng thực các giấy tờ phải xuất trình nêu trên.\nThành phần hồ sơ:\n- Mẫu hộ tịch điện tử tương tác đăng ký kết hôn (do người yêu cầu cung cấp thông tin theo hướng dẫn trên Cổng dịch vụ công, nếu người có yêu cầu lựa chọn nộp hồ sơ theo hình thức trực tuyến)\n- Người có yêu cầu đăng ký kết hôn thực hiện việc nộp/xuất trình (theo hình thức trực tiếp) hoặc tải lên (theo hình thức trực tuyến) các giấy tờ sau:\n- Tờ khai đăng ký kết hôn theo mẫu, có đủ thông tin của hai bên nam, nữ.\nMở Xem chi tiết để đọc đầy đủ số bản, điều kiện, lưu ý và biểu mẫu trước khi chuẩn bị hồ sơ.\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "sourceCodes": [
+          "1.000894"
+        ],
+        "answerStatus": "answered",
+        "latencyMs": 9,
+        "model": "tthc-v3:q8",
+        "assistant": {
+          "state": "answered",
+          "flow": "source_dossier_overview",
+          "answerScope": "overview",
+          "detailsHint": "Mở Xem chi tiết để đọc dữ liệu đầy đủ của thủ tục.",
+          "procedures": [
+            {
+              "id": 1,
+              "code": "1.000894",
+              "name": "Thủ tục đăng ký kết hôn",
+              "version": 1,
+              "detailUrl": "/api/v1/procedures/1"
+            }
+          ],
+          "options": [],
+          "related": [],
+          "forms": []
+        }
+      }
+    },
+    {
+      "name": "Detail API retains full documents and workflow",
+      "passed": true,
+      "data": {
+        "documents": 23,
+        "steps": 1
+      }
+    },
+    {
+      "name": "Ollama generated answer through backend preview API",
+      "passed": true,
+      "data": {
+        "answer": "Kết quả: Giấy chứng nhận kết hôn\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "sourceCodes": [
+          "1.000894"
+        ],
+        "answerStatus": "answered",
+        "latencyMs": 6582,
+        "model": "tthc-v3:q8",
+        "assistant": {
+          "state": "answered",
+          "flow": "answered",
+          "answerScope": "focused",
+          "detailsHint": "Mở Xem chi tiết để đọc dữ liệu đầy đủ của thủ tục.",
+          "procedures": [
+            {
+              "id": 1,
+              "code": "1.000894",
+              "name": "Thủ tục đăng ký kết hôn",
+              "version": 1,
+              "detailUrl": "/api/v1/procedures/1"
+            }
+          ],
+          "options": [],
+          "related": [],
+          "forms": []
+        }
+      }
+    },
+    {
+      "name": "User conversation metadata and follow-up sources survive history read",
+      "passed": true,
+      "data": {
+        "reply": {
+          "id": 4,
+          "role": "assistant",
+          "content": "Giấy tờ tùy thân và các trường hợp áp dụng theo nguồn:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n\nNguồn: Thủ tục đăng ký kết hôn",
+          "answerStatus": "answered",
+          "sourceCodes": [
+            "1.000894"
+          ],
+          "createdAt": "2026-11-30T11:31:35.475361Z",
+          "rating": null,
+          "assistant": {
+            "state": "answered",
+            "flow": "source_identity",
+            "answerScope": "focused",
+            "detailsHint": "Mở Xem chi tiết để đọc dữ liệu đầy đủ của thủ tục.",
+            "procedures": [
+              {
+                "id": 1,
+                "code": "1.000894",
+                "name": "Thủ tục đăng ký kết hôn",
+                "version": 1,
+                "detailUrl": "/api/v1/procedures/1"
+              }
+            ],
+            "options": [],
+            "related": [],
+            "forms": []
+          }
+        },
+        "messages": 4
+      }
+    },
+    {
+      "name": "All first-stage real integration checks completed",
+      "passed": true,
+      "data": null
+    },
+    {
+      "name": "Edited database procedure increments version",
+      "passed": true,
+      "data": {
+        "version": 2
+      }
+    },
+    {
+      "name": "Updated source automatically reindexed",
+      "passed": true,
+      "data": {
+        "procedureId": 1,
+        "code": "1.000894",
+        "name": "Thủ tục đăng ký kết hôn",
+        "procedureVersion": 2,
+        "indexedVersion": 2,
+        "publicationStatus": "dang_dung",
+        "status": "UP_TO_DATE",
+        "chunkCount": 26,
+        "attempts": 1,
+        "message": null,
+        "indexedAt": "2026-11-30T11:32:40.747703Z",
+        "nextAttemptAt": "2026-11-30T11:32:38.421484Z"
+      }
+    },
+    {
+      "name": "Answer uses updated fee and current database version",
+      "passed": true,
+      "data": {
+        "answer": "Thông tin phí trong dữ liệu:\n- Nộp trực tuyến: 249000 VND; ghi chú: Dữ liệu kiểm thử cập nhật, không phải mức phí thực tế.\n- Nộp qua bưu chính: 249000 VND; ghi chú: Dữ liệu kiểm thử cập nhật, không phải mức phí thực tế.\n- Nộp trực tiếp: 249000 VND; ghi chú: Dữ liệu kiểm thử cập nhật, không phải mức phí thực tế.\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "sourceCodes": [
+          "1.000894"
+        ],
+        "answerStatus": "answered",
+        "latencyMs": 29656,
+        "model": "tthc-v3:q8",
+        "assistant": {
+          "state": "answered",
+          "flow": "answered",
+          "answerScope": "focused",
+          "detailsHint": "Mở Xem chi tiết để đọc dữ liệu đầy đủ của thủ tục.",
+          "procedures": [
+            {
+              "id": 1,
+              "code": "1.000894",
+              "name": "Thủ tục đăng ký kết hôn",
+              "version": 2,
+              "detailUrl": "/api/v1/procedures/1"
+            }
+          ],
+          "options": [],
+          "related": [],
+          "forms": []
+        }
+      }
+    },
+    {
+      "name": "Global retrieval returns the allowed database procedure",
+      "passed": true,
+      "data": {
+        "answer": "Giấy tờ tùy thân và các trường hợp áp dụng theo nguồn:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "sourceCodes": [
+          "1.000894"
+        ],
+        "answerStatus": "answered",
+        "latencyMs": 21964,
+        "model": "tthc-v3:q8",
+        "assistant": {
+          "state": "answered",
+          "flow": "source_identity",
+          "answerScope": "focused",
+          "detailsHint": "Mở Xem chi tiết để đọc dữ liệu đầy đủ của thủ tục.",
+          "procedures": [
+            {
+              "id": 1,
+              "code": "1.000894",
+              "name": "Thủ tục đăng ký kết hôn",
+              "version": 2,
+              "detailUrl": "/api/v1/procedures/1"
+            }
+          ],
+          "options": [],
+          "related": [],
+          "forms": []
+        }
+      }
+    },
+    {
+      "name": "Manual sync-all works",
+      "passed": true,
+      "data": {
+        "procedureId": 1,
+        "code": "1.000894",
+        "name": "Thủ tục đăng ký kết hôn",
+        "procedureVersion": 2,
+        "indexedVersion": 2,
+        "publicationStatus": "dang_dung",
+        "status": "UP_TO_DATE",
+        "chunkCount": 26,
+        "attempts": 1,
+        "message": null,
+        "indexedAt": "2026-11-30T11:33:34.836122Z",
+        "nextAttemptAt": "2026-11-30T11:33:33.132698Z"
+      }
+    },
+    {
+      "name": "Retired source removed from RAG",
+      "passed": true,
+      "data": {
+        "procedureId": 1,
+        "code": "1.000894",
+        "name": "Thủ tục đăng ký kết hôn",
+        "procedureVersion": 3,
+        "indexedVersion": 3,
+        "publicationStatus": "ngung",
+        "status": "EXCLUDED",
+        "chunkCount": 0,
+        "attempts": 1,
+        "message": null,
+        "indexedAt": "2026-11-30T11:33:38.127240Z",
+        "nextAttemptAt": "2026-11-30T11:33:35.184888Z"
+      }
+    },
+    {
+      "name": "Retired procedure cannot produce a current answer or public detail",
+      "passed": true,
+      "data": {
+        "answer": "Hiện tại tôi chưa tìm thấy thông tin này trong dữ liệu thủ tục hành chính được cung cấp.",
+        "sourceCodes": [],
+        "answerStatus": "gate",
+        "latencyMs": 1,
+        "model": "tthc-v3:q8",
+        "assistant": {
+          "state": "no_info",
+          "flow": "gate",
+          "answerScope": "focused",
+          "detailsHint": null,
+          "procedures": [],
+          "options": [],
+          "related": [],
+          "forms": []
+        }
+      }
+    },
+    {
+      "name": "Old conversation keeps text but hides retired detail links",
+      "passed": true,
+      "data": null
+    }
+  ],
+  "unit_tests": {
+    "ai_service": 56,
+    "backend": {
+      "tests": 64,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "admin_helper_files": 2,
+    "admin_build": "passed"
+  },
+  "browser": {
+    "passed": true,
+    "checks": [
+      "real login and CSRF",
+      "redirect to requested assistant URL",
+      "send question through backend and AI",
+      "source card links to read-only detail",
+      "reload preserves login and detail",
+      "390px layout has no horizontal overflow",
+      "sync-all button queues and displays count"
+    ]
+  }
+}

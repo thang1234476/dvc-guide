@@ -1,0 +1,3 @@
+# Reuse the verified local CPU environment when available.
+-r requirements.txt
+transformers==5.23.0
