@@ -258,4 +258,26 @@ class MockAuthRepository implements AuthRepository {
     _accounts.remove(normalizedEmail);
     await tokenStorage.clear();
   }
+
+  @override
+Future<void> requestPasswordReset({required String email}) async {
+  await Future.delayed(const Duration(milliseconds: 400));
+}
+
+@override
+Future<void> resetPassword({
+  required String email,
+  required String code,
+  required String matKhauMoi,
+}) async {
+  await Future.delayed(const Duration(milliseconds: 400));
+  if (code != '123456') {
+    throw const AuthException(AuthErrorCode.khac, 'Mã không đúng hoặc đã hết hạn.');
+  }
+  final key = email.trim().toLowerCase();
+  final account = _accounts[key];
+  if (account != null) {
+    _accounts[key] = _MockUserAccount(user: account.user, password: matKhauMoi);
+  }
+}
 }

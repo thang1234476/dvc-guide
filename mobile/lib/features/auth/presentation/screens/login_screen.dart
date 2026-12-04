@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../shared/widgets/app_background.dart';
+import '../../../../shared/widgets/web_auth_card.dart';
 import '../../../../core/utils/auth_validators.dart';
 import '../../../../core/utils/redirect_utils.dart';
 import '../../data/repositories/auth_gate_repository.dart';
@@ -188,6 +189,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: WebAuthCard(
               child: AutofillGroup(
                 child: Form(
                   key: _formKey,
@@ -422,6 +424,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         validator: AuthValidators.validatePassword,
                         onFieldSubmitted: (_) => _handleLogin(),
                       ),
+                      Align(
+                        // <-- thêm khối này
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => context.push(AppRoutes.forgotPassword),
+                          child: const Text('Quên mật khẩu?'),
+                        ),
+                      ),
                       const SizedBox(height: 24),
 
                       // Login button
@@ -474,33 +486,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       //     ),
                       //   ),
                       // ),
-                      const SizedBox(height: 16),
-                      const Row(
-                        children: [
-                          Expanded(child: Divider()),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('hoặc'),
-                          ),
-                          Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 48,
-                        child: OutlinedButton.icon(
-                          key: const ValueKey('login_google_button'),
-                          onPressed: _isSubmitting ? null : _handleGoogleLogin,
-                          icon: const Icon(Icons.g_mobiledata, size: 30),
-                          label: const Text(
-                            'Đăng nhập bằng Google',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                      // Web chưa hỗ trợ luồng Google hiện tại (google_sign_in v7
+                      // không có authenticate() trên web) nên ẩn nút + dòng "hoặc".
+                      if (!kIsWeb) ...[
+                        const SizedBox(height: 16),
+                        const Row(
+                          children: [
+                            Expanded(child: Divider()),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              child: Text('hoặc'),
+                            ),
+                            Expanded(child: Divider()),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          height: 48,
+                          child: OutlinedButton.icon(
+                            key: const ValueKey('login_google_button'),
+                            onPressed: _isSubmitting ? null : _handleGoogleLogin,
+                            icon: const Icon(Icons.g_mobiledata, size: 30),
+                            label: const Text(
+                              'Đăng nhập bằng Google',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: 24),
 
                       // Link to register
@@ -536,6 +552,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                   ),
                 ),
+              ),
               ),
             ),
           ),

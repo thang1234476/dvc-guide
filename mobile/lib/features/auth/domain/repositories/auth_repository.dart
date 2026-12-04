@@ -46,4 +46,12 @@ abstract class AuthRepository {
     String? matKhau,
     String? email,
   });
+
+  Future<void> requestPasswordReset({required String email});
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String matKhauMoi,
+  });
 }

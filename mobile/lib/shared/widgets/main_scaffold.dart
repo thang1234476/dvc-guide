@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import 'web_app_bar.dart';
 
 /// Main scaffold with 4-tab bottom navigation bar wrapping StatefulNavigationShell.
 class MainScaffold extends StatelessWidget {
@@ -19,8 +21,30 @@ class MainScaffold extends StatelessWidget {
     );
   }
 
+  /// Web: không dùng thanh điều hướng dưới. Trang chủ tự có menu trong phần đầu trang,
+  /// các tab còn lại hiện thanh đầu trang đỏ có cùng menu.
+  Widget _buildWeb(BuildContext context) {
+    final index = navigationShell.currentIndex;
+    return Scaffold(
+      body: Column(
+        children: [
+          // Giữ nguyên vị trí của Expanded bên dưới để không làm mất trạng thái các tab.
+          index == 0
+              ? const SizedBox.shrink()
+              : WebAppBar(
+                  selectedIndex: index,
+                  onSelected: _onDestinationSelected,
+                ),
+          Expanded(child: navigationShell),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return _buildWeb(context);
+
     final theme = Theme.of(context);
 
     return Scaffold(

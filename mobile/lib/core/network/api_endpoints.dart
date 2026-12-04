@@ -23,4 +23,7 @@ class ApiEndpoints {
 
     // ── Feedback ─────────────────────────────────────────────────────────────────
   static const String feedback = '/api/v1/feedback';
+
+  static const String forgotPassword = '/api/v1/auth/forgot-password';
+  static const String resetPassword = '/api/v1/auth/reset-password';
 }
