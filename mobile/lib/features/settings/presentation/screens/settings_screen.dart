@@ -111,346 +111,425 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 .getBool(AppConstants.kRemindScheduleKey) ??
             true);
 
+    // ── Các khối giao diện dùng chung cho điện thoại và web ─────────────────
+    Widget accountCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.person_outline_rounded,
+        title: AppStrings.accountTitle,
+        child: authState.isAuthenticated && user != null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (user.tenHienThi != null &&
+                      user.tenHienThi!.isNotEmpty) ...[
+                    Text(
+                      user.tenHienThi!,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  Text(
+                    user.email,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const ValueKey('manage_account_tile'),
+                    contentPadding: EdgeInsets.zero,
+                    minVerticalPadding: 8,
+                    leading: Icon(
+                      Icons.manage_accounts_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      AppStrings.manageAccount,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push(AppRoutes.account),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.guestAccountPrompt,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    AppStrings.guestAccountSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const ValueKey('settings_login_button'),
+                          onPressed: () => context.push(AppRoutes.login),
+                          icon: const Icon(Icons.login_rounded, size: 18),
+                          label: const Text(AppStrings.loginButton),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          key: const ValueKey('settings_register_button'),
+                          onPressed: () =>
+                              context.push(AppRoutes.register),
+                          icon: const Icon(
+                            Icons.person_add_outlined,
+                            size: 18,
+                          ),
+                          label: const Text(AppStrings.registerButton),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+      );
+    }
+
+    Widget optionsCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.tune_rounded,
+        title: 'Tùy chọn & Tiện ích',
+        child: Column(
+          children: [
+            // Công tắc "Nhắc lịch"
+            SwitchListTile(
+              key: const ValueKey('remind_schedule_switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                AppStrings.remindSchedule,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.remindScheduleNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    AppStrings.remindScheduleDetails,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              value: isRemindOn,
+              onChanged: _toggleRemindSchedule,
+            ),
+            if (kDebugMode) ...[
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                key: const ValueKey('test_notification_button'),
+                onPressed: () async {
+                  await ref
+                      .read(reminderServiceProvider)
+                      .showTestIn(const Duration(seconds: 10));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          AppStrings.testNotificationScheduled,
+                        ),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(
+                  Icons.notifications_active_outlined,
+                  size: 18,
+                ),
+                label: const Text(AppStrings.testNotificationButton),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+            const Divider(height: 1),
+
+            // Quản lý lịch sử trò chuyện
+            ListTile(
+              key: const ValueKey('manage_chat_history_tile'),
+              contentPadding: EdgeInsets.zero,
+              minVerticalPadding: 14,
+              leading: Icon(
+                Icons.history_rounded,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text(
+                AppStrings.manageChatHistory,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              subtitle: Text(
+                AppStrings.chatHistoryAccountNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.chatHistory),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget dataCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.storage_rounded,
+        title: 'Dữ liệu & Đóng góp',
+        child: Column(
+          children: [
+            // Xóa hồ sơ hoặc toàn bộ dữ liệu cá nhân
+            ListTile(
+              key: const ValueKey('delete_data_tile'),
+              contentPadding: EdgeInsets.zero,
+              minVerticalPadding: 14,
+              leading: Icon(
+                Icons.delete_sweep_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text(
+                AppStrings.deleteDataOrCases,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.deleteData),
+            ),
+            const Divider(height: 1),
+
+            // Gửi góp ý, báo lỗi
+            ListTile(
+              key: const ValueKey('feedback_tile'),
+              contentPadding: EdgeInsets.zero,
+              minVerticalPadding: 14,
+              leading: Icon(
+                Icons.feedback_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text(
+                AppStrings.sendFeedbackOrReport,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.feedback),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget dangerCard(EdgeInsetsGeometry margin) {
+      final u = user;
+      if (!authState.isAuthenticated || u == null) {
+        return const SizedBox.shrink();
+      }
+      return SectionCard(
+        margin: margin,
+        icon: Icons.shield_outlined,
+        title: AppStrings.dangerZoneTitle,
+        child: Column(
+          children: [
+            // Đăng xuất
+            ListTile(
+              key: const ValueKey('settings_logout_button'),
+              contentPadding: EdgeInsets.zero,
+              minVerticalPadding: 14,
+              leading: Icon(
+                Icons.logout_rounded,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              title: Text(
+                AppStrings.logoutButton,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _showConfirmLogoutDialog(context),
+            ),
+            const Divider(height: 1),
+
+            // Xóa tài khoản
+            ListTile(
+              key: const ValueKey('delete_account_button'),
+              contentPadding: EdgeInsets.zero,
+              minVerticalPadding: 14,
+              leading: Icon(
+                Icons.delete_forever_rounded,
+                color: theme.colorScheme.error,
+              ),
+              title: Text(
+                AppStrings.deleteAccountButton,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: theme.colorScheme.error,
+              ),
+              onTap: () => showDeleteAccountDialog(
+                context,
+                ref,
+                userEmail: u.email,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final Widget footer = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            '${AppConstants.appName} v${AppConstants.appVersion}',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            AppStrings.appDisclaimer,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+
+    // ── Bố cục 2 cột cho web (màn hình rộng). Điện thoại không bao giờ chạy nhánh này.
+    final isWideWeb = kIsWeb && MediaQuery.of(context).size.width >= 900;
+    const wideGap = EdgeInsets.only(bottom: 12);
+    final bool showDanger = authState.isAuthenticated && user != null;
+    final Widget wideList = !isWideWeb
+        ? const SizedBox.shrink()
+        : ListView(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1400),
+                  child: Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Cột trái: Tài khoản, Dữ liệu & Đóng góp
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                accountCard(wideGap),
+                                dataCard(wideGap),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          // Cột phải: Tùy chọn & Tiện ích, Vùng nguy hiểm
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                optionsCard(wideGap),
+                                if (showDanger) dangerCard(wideGap),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      footer,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const AppHeader(title: Text(AppStrings.settingsTitle)),
       body: SafeArea(
-        child: ListView(
+        child: isWideWeb
+            ? wideList
+            : ListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             // 1. Nhóm Tài khoản
-            SectionCard(
-              icon: Icons.person_outline_rounded,
-              title: AppStrings.accountTitle,
-              child: authState.isAuthenticated && user != null
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (user.tenHienThi != null &&
-                            user.tenHienThi!.isNotEmpty) ...[
-                          Text(
-                            user.tenHienThi!,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                        ],
-                        Text(
-                          user.email,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        const Divider(height: 1),
-                        ListTile(
-                          key: const ValueKey('manage_account_tile'),
-                          contentPadding: EdgeInsets.zero,
-                          minVerticalPadding: 8,
-                          leading: Icon(
-                            Icons.manage_accounts_outlined,
-                            color: theme.colorScheme.primary,
-                          ),
-                          title: Text(
-                            AppStrings.manageAccount,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => context.push(AppRoutes.account),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.guestAccountPrompt,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          AppStrings.guestAccountSubtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton.icon(
-                                key: const ValueKey('settings_login_button'),
-                                onPressed: () => context.push(AppRoutes.login),
-                                icon: const Icon(Icons.login_rounded, size: 18),
-                                label: const Text(AppStrings.loginButton),
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size(0, 48),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                key: const ValueKey('settings_register_button'),
-                                onPressed: () =>
-                                    context.push(AppRoutes.register),
-                                icon: const Icon(
-                                  Icons.person_add_outlined,
-                                  size: 18,
-                                ),
-                                label: const Text(AppStrings.registerButton),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(0, 48),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-            ),
+            // 1. Nhóm Tài khoản
+            accountCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
             const SizedBox(height: 8),
 
             // 2. Nhóm Tùy chọn & Tiện ích (Nhắc lịch, Lịch sử trò chuyện)
-            SectionCard(
-              icon: Icons.tune_rounded,
-              title: 'Tùy chọn & Tiện ích',
-              child: Column(
-                children: [
-                  // Công tắc "Nhắc lịch"
-                  SwitchListTile(
-                    key: const ValueKey('remind_schedule_switch'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      AppStrings.remindSchedule,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.remindScheduleNote,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          AppStrings.remindScheduleDetails,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                    value: isRemindOn,
-                    onChanged: _toggleRemindSchedule,
-                  ),
-                  if (kDebugMode) ...[
-                    const SizedBox(height: 8),
-                    FilledButton.icon(
-                      key: const ValueKey('test_notification_button'),
-                      onPressed: () async {
-                        await ref
-                            .read(reminderServiceProvider)
-                            .showTestIn(const Duration(seconds: 10));
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                AppStrings.testNotificationScheduled,
-                              ),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      },
-                      icon: const Icon(
-                        Icons.notifications_active_outlined,
-                        size: 18,
-                      ),
-                      label: const Text(AppStrings.testNotificationButton),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 48),
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                  ],
-                  const Divider(height: 1),
-
-                  // Quản lý lịch sử trò chuyện
-                  ListTile(
-                    key: const ValueKey('manage_chat_history_tile'),
-                    contentPadding: EdgeInsets.zero,
-                    minVerticalPadding: 14,
-                    leading: Icon(
-                      Icons.history_rounded,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text(
-                      AppStrings.manageChatHistory,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    subtitle: Text(
-                      AppStrings.chatHistoryAccountNote,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.chatHistory),
-                  ),
-                ],
-              ),
-            ),
+            optionsCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
             const SizedBox(height: 8),
 
             // 3. Nhóm Dữ liệu & Phản hồi
-            SectionCard(
-              icon: Icons.storage_rounded,
-              title: 'Dữ liệu & Đóng góp',
-              child: Column(
-                children: [
-                  // Xóa hồ sơ hoặc toàn bộ dữ liệu cá nhân
-                  ListTile(
-                    key: const ValueKey('delete_data_tile'),
-                    contentPadding: EdgeInsets.zero,
-                    minVerticalPadding: 14,
-                    leading: Icon(
-                      Icons.delete_sweep_outlined,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text(
-                      AppStrings.deleteDataOrCases,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.deleteData),
-                  ),
-                  const Divider(height: 1),
-
-                  // Gửi góp ý, báo lỗi
-                  ListTile(
-                    key: const ValueKey('feedback_tile'),
-                    contentPadding: EdgeInsets.zero,
-                    minVerticalPadding: 14,
-                    leading: Icon(
-                      Icons.feedback_outlined,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text(
-                      AppStrings.sendFeedbackOrReport,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.feedback),
-                  ),
-                ],
-              ),
-            ),
+            dataCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
             // 4. Nhóm Đăng xuất & Xóa tài khoản (Chỉ khi đã đăng nhập)
             if (authState.isAuthenticated && user != null) ...[
               const SizedBox(height: 8),
-              SectionCard(
-                icon: Icons.shield_outlined,
-                title: AppStrings.dangerZoneTitle,
-                child: Column(
-                  children: [
-                    // Đăng xuất
-                    ListTile(
-                      key: const ValueKey('settings_logout_button'),
-                      contentPadding: EdgeInsets.zero,
-                      minVerticalPadding: 14,
-                      leading: Icon(
-                        Icons.logout_rounded,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      title: Text(
-                        AppStrings.logoutButton,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => _showConfirmLogoutDialog(context),
-                    ),
-                    const Divider(height: 1),
-
-                    // Xóa tài khoản
-                    ListTile(
-                      key: const ValueKey('delete_account_button'),
-                      contentPadding: EdgeInsets.zero,
-                      minVerticalPadding: 14,
-                      leading: Icon(
-                        Icons.delete_forever_rounded,
-                        color: theme.colorScheme.error,
-                      ),
-                      title: Text(
-                        AppStrings.deleteAccountButton,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: theme.colorScheme.error,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: theme.colorScheme.error,
-                      ),
-                      onTap: () => showDeleteAccountDialog(
-                        context,
-                        ref,
-                        userEmail: user.email,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              dangerCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
             ],
 
             const SizedBox(height: 16),
 
             // 5. Về ứng dụng
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    '${AppConstants.appName} v${AppConstants.appVersion}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    AppStrings.appDisclaimer,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
+            footer,
             const SizedBox(height: 16),
           ],
         ),

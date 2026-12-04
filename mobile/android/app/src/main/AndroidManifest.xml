@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
 
     <application
-        android:label="dvc_guide_mobile"
+        android:label="DVC Guide"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

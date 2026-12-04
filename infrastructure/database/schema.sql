@@ -472,3 +472,15 @@ CREATE TABLE IF NOT EXISTS thanh_phan_ho_so_bieu_mau (
     CONSTRAINT fk_ho_so_bieu_mau_thanh_phan FOREIGN KEY (thanh_phan_id) REFERENCES thanh_phan_ho_so(id) ON DELETE CASCADE,
     CONSTRAINT fk_ho_so_bieu_mau_bieu_mau FOREIGN KEY (bieu_mau_id) REFERENCES bieu_mau(id)
 );
+
+CREATE TABLE ma_dat_lai_mat_khau (
+    id             CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    nguoi_dung_id  CHAR(36) NOT NULL,
+    ma_hash        CHAR(64) NOT NULL,
+    tao_luc        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    het_han_luc    DATETIME NOT NULL,
+    so_lan_sai     INT NOT NULL DEFAULT 0,
+    da_dung_luc    DATETIME NULL,
+    KEY idx_mdl_nd (nguoi_dung_id, tao_luc),
+    FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE
+);

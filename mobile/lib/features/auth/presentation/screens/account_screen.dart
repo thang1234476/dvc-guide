@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -241,13 +242,25 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       }
     }
 
+    // Web + màn hình rộng + đã đăng nhập: bố cục 2 cột. Điện thoại luôn dùng bố cục cũ.
+    final isWideWeb = kIsWeb && MediaQuery.of(context).size.width >= 900;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text(AppStrings.accountTitle), elevation: 0),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Column(
+          child: isWideWeb && authState.isAuthenticated
+              ? _buildWideLayout(
+                  context,
+                  theme,
+                  authState.user!,
+                  currentDiaPhuong,
+                  diaPhuongList,
+                  currentThemeMode,
+                )
+              : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!authState.isAuthenticated) ...[
@@ -303,6 +316,93 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Bố cục 2 cột cho web (màn hình rộng):
+  /// hàng trên là thẻ thông tin tài khoản; bên dưới, cột trái gồm thông tin cá nhân + giao diện,
+  /// cột phải gồm bảo mật + đăng xuất + vùng nguy hiểm.
+  Widget _buildWideLayout(
+    BuildContext context,
+    ThemeData theme,
+    dynamic user,
+    DiaPhuong? currentDiaPhuong,
+    List<DiaPhuong> diaPhuongList,
+    ThemeMode currentThemeMode,
+  ) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1400),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildUserProfileHeader(context, theme, user),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildEditProfileSection(
+                        context,
+                        theme,
+                        currentDiaPhuong,
+                        diaPhuongList,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildThemeSection(
+                        context,
+                        theme,
+                        currentThemeMode,
+                        // Đổi màu nền ở đây (chỉ áp dụng cho web). Hiện dùng cùng màu với các thẻ khác.
+                        backgroundColor: theme.colorScheme.surface,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildChangePasswordSection(context, theme),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 48,
+                        child: FilledButton.icon(
+                          key: const ValueKey('account_logout_button'),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 8,
+                            ),
+                            foregroundColor: Colors.white,
+                          ),
+                          icon: const Icon(Icons.logout, size: 20),
+                          label: const Text(
+                            AppStrings.logoutButton,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              height: 1.35,
+                            ),
+                          ),
+                          onPressed: _confirmLogout,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildDangerZone(context, theme, user.email as String),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -693,11 +793,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Widget _buildThemeSection(
     BuildContext context,
     ThemeData theme,
-    ThemeMode currentThemeMode,
-  ) {
+    ThemeMode currentThemeMode, {
+    Color? backgroundColor, // null = giữ nguyên (trong suốt) như bản điện thoại
+  }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),

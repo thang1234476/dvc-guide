@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -336,9 +337,253 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     );
   }
 
+  // ── Hỗ trợ giao diện web ───────────────────────────────────────────────────
+  /// Chỉ true khi chạy trên trình duyệt và cửa sổ rộng từ 900px. Điện thoại luôn false.
+  bool _isWideWeb(BuildContext context) =>
+      kIsWeb && MediaQuery.of(context).size.width >= 900;
+
+  /// Lề hai bên để nội dung căn giữa, tối đa 1200px. Điện thoại: không thêm lề (zero).
+  EdgeInsets _webSidePadding(BuildContext context) {
+    if (!_isWideWeb(context)) return EdgeInsets.zero;
+    final side = (MediaQuery.of(context).size.width - 1200) / 2;
+    return EdgeInsets.symmetric(horizontal: side > 0 ? side : 0);
+  }
+
   // ── Tab 1: Tổng quan ────────────────────────────────────────────────────────
   Widget _buildOverviewTab(BuildContext context, ThuTucDetail p, List<HoSoCuaToi> casesForProcedure) {
     final theme = Theme.of(context);
+
+    // ── Các khối giao diện dùng chung cho điện thoại và web ───────────────────
+    Widget headerCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (p.capThucHien != null) ...[
+                  StatusChip.administrativeLevel(context, p.capThucHien!),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    p.maThuTuc,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              p.ten,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (p.linhVuc.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                children: p.linhVuc
+                    .map((lv) => Chip(
+                          label: Text(lv.ten),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                        ))
+                    .toList(),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    Widget audienceCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.person_outline,
+        title: AppStrings.targetAudience,
+        child: Text(
+          p.doiTuong ?? AppStrings.notProvided,
+          style: theme.textTheme.bodyMedium,
+        ),
+      );
+    }
+
+    Widget requirementsCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.rule_outlined,
+        title: AppStrings.requirements,
+        child: Text(
+          p.dieuKien ?? AppStrings.notProvided,
+          style: theme.textTheme.bodyMedium,
+        ),
+      );
+    }
+
+    Widget agencyCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.account_balance_outlined,
+        title: AppStrings.executingAgency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (p.coQuanThucHienGoc != null) ...[
+              Text(
+                p.coQuanThucHienGoc!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            ...p.coQuan.map((coQuanDetail) {
+              final cq = coQuanDetail.coQuan;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '• ${cq.ten}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (cq.diaChi != null)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, top: 2),
+                        child: Text(
+                          '${AppStrings.addressLabel}: ${cq.diaChi}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    if (coQuanDetail.ghiChu != null)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, top: 2),
+                        child: Text(
+                          '${AppStrings.noteLabel}: ${coQuanDetail.ghiChu}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
+            if (casesForProcedure.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                key: const ValueKey('find_agency_button'),
+                onPressed: () => _handleFindAgency(context, p, casesForProcedure),
+                icon: const Icon(Icons.location_searching_rounded),
+                label: const Text(AppStrings.findAgencyAction),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    Widget resultsCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        icon: Icons.assignment_turned_in_outlined,
+        title: AppStrings.resultsObtained,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: p.ketQua.isEmpty
+              ? [Text(AppStrings.notProvided, style: theme.textTheme.bodyMedium)]
+              : p.ketQua
+                  .map((kq) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                kq.ten,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ))
+                  .toList(),
+        ),
+      );
+    }
+
+    Widget dvcButton() {
+      return FilledButton.tonalIcon(
+        onPressed: p.linkDvc != null
+            ? () => _handleOpenLink(context, p.linkDvc!)
+            : null,
+        icon: const Icon(Icons.open_in_new_rounded),
+        label: const Text(AppStrings.openDvcPortal),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(double.infinity, 50),
+        ),
+      );
+    }
+
+    // Web (màn hình rộng): bố cục 2 cột. Điện thoại không bao giờ chạy nhánh này.
+    if (_isWideWeb(context)) {
+      const gap = EdgeInsets.only(bottom: 12);
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24) + _webSidePadding(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            headerCard(gap),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      audienceCard(gap),
+                      requirementsCard(gap),
+                      resultsCard(gap),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      agencyCard(gap),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            dvcButton(),
+          ],
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 6, bottom: 8),
@@ -346,187 +591,24 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header Card
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (p.capThucHien != null) ...[
-                      StatusChip.administrativeLevel(context, p.capThucHien!),
-                      const SizedBox(width: 8),
-                    ],
-                    Expanded(
-                      child: Text(
-                        p.maThuTuc,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  p.ten,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (p.linhVuc.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    children: p.linhVuc
-                        .map((lv) => Chip(
-                              label: Text(lv.ten),
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                            ))
-                        .toList(),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          headerCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
           // Target Audience (Đối tượng)
-          SectionCard(
-            icon: Icons.person_outline,
-            title: AppStrings.targetAudience,
-            child: Text(
-              p.doiTuong ?? AppStrings.notProvided,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
+          audienceCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
           // Requirements & Conditions (Điều kiện thực hiện)
-          SectionCard(
-            icon: Icons.rule_outlined,
-            title: AppStrings.requirements,
-            child: Text(
-              p.dieuKien ?? AppStrings.notProvided,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
+          requirementsCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
           // Executing Agency (Cơ quan thực hiện)
-          SectionCard(
-            icon: Icons.account_balance_outlined,
-            title: AppStrings.executingAgency,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (p.coQuanThucHienGoc != null) ...[
-                  Text(
-                    p.coQuanThucHienGoc!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                ...p.coQuan.map((coQuanDetail) {
-                  final cq = coQuanDetail.coQuan;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '• ${cq.ten}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (cq.diaChi != null)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 12, top: 2),
-                            child: Text(
-                              '${AppStrings.addressLabel}: ${cq.diaChi}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        if (coQuanDetail.ghiChu != null)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 12, top: 2),
-                            child: Text(
-                              '${AppStrings.noteLabel}: ${coQuanDetail.ghiChu}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                }),
-                if (casesForProcedure.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  FilledButton.tonalIcon(
-                    key: const ValueKey('find_agency_button'),
-                    onPressed: () => _handleFindAgency(context, p, casesForProcedure),
-                    icon: const Icon(Icons.location_searching_rounded),
-                    label: const Text(AppStrings.findAgencyAction),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 48),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          agencyCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
           // Results Obtained (Kết quả nhận được)
-          SectionCard(
-            icon: Icons.assignment_turned_in_outlined,
-            title: AppStrings.resultsObtained,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: p.ketQua.isEmpty
-                  ? [Text(AppStrings.notProvided, style: theme.textTheme.bodyMedium)]
-                  : p.ketQua
-                      .map((kq) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  size: 16,
-                                  color: theme.colorScheme.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    kq.ten,
-                                    style: theme.textTheme.bodyMedium,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ))
-                      .toList(),
-            ),
-          ),
+          resultsCard(const EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
 
           // DVC Portal Button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: FilledButton.tonalIcon(
-              onPressed: p.linkDvc != null
-                  ? () => _handleOpenLink(context, p.linkDvc!)
-                  : null,
-              icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text(AppStrings.openDvcPortal),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 50),
-              ),
-            ),
+            child: dvcButton(),
           ),
           const SizedBox(height: 24),
         ],
@@ -569,7 +651,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
             : AppStrings.defaultCaseQuestion);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8) + _webSidePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -781,7 +863,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
       ..sort((a, b) => a.thuTu.compareTo(b.thuTu));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8) + _webSidePadding(context),
       child: Column(
         children: [
           // Segmented Button for step methods
@@ -908,7 +990,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8) + _webSidePadding(context),
       child: Column(
         children: p.hinhThucNop.map((ht) {
           final timelineStr = InfoRow.formatTimeline(
@@ -1044,7 +1126,7 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 8) + _webSidePadding(context),
       itemCount: p.vanBan.length,
       itemBuilder: (context, index) {
         final vb = p.vanBan[index];
@@ -1129,7 +1211,8 @@ class _ProcedureDetailScreenState extends ConsumerState<ProcedureDetailScreen> {
     final isAdded = existingCase != null;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12) +
+          _webSidePadding(context),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(

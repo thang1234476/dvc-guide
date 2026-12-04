@@ -21,6 +21,7 @@ import '../../shared/widgets/main_scaffold.dart';
 import '../../core/utils/redirect_utils.dart';
 import '../../features/auth/presentation/viewmodels/auth_controller.dart';
 import '../../features/auth/presentation/viewmodels/auth_state.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 
 /// Route path constants and helper path builders
 class AppRoutes {
@@ -38,6 +39,7 @@ class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
   static const String account = '/account';
   static const String findAgency = '/find-agency';
   static const String chatHistory = '/chat-history';
@@ -55,7 +57,7 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final appRouterProvider = Provider<GoRouter>((ref) {
   // Báo cho router đánh giá lại `redirect` mỗi khi trạng thái đăng nhập đổi.
   // Không dùng ref.watch ở đây: nó sẽ tạo lại GoRouter và mất ngăn xếp màn hình.
-    final authRefresh = ValueNotifier<AuthStatus>(
+  final authRefresh = ValueNotifier<AuthStatus>(
     ref.read(authControllerProvider).status,
   );
 
@@ -78,11 +80,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (loc == AppRoutes.splash) return null; // splash tự chờ rồi chuyển đi
 
       final loggedIn = ref.read(authControllerProvider).isAuthenticated;
-      final isAuthPage = loc == AppRoutes.login || loc == AppRoutes.register;
+      final isAuthPage =
+          loc == AppRoutes.login ||
+          loc == AppRoutes.register ||
+          loc == AppRoutes.forgotPassword;
       final isPublic = isAuthPage || loc == AppRoutes.onboarding;
 
       // Chưa đăng nhập: chỉ được ở onboarding / đăng nhập / đăng ký.
-            if (!loggedIn) {
+      if (!loggedIn) {
         if (isPublic) return null;
         // Vừa đăng xuất / hết phiên: về đăng nhập trơn.
         if (sessionEnded) return AppRoutes.login;
@@ -124,6 +129,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final from = state.uri.queryParameters['from'];
           return RegisterScreen(from: from);
         },
+      ),
+      GoRoute(                                   // <-- thêm khối này
+        path: AppRoutes.forgotPassword,
+        name: 'forgotPassword',
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(
         path: AppRoutes.account,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -149,8 +150,9 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
     BuildContext context,
     HoSoCuaToi caseItem,
     ThuTucDetail procedure,
-    MyCaseDetailViewModel notifier,
-  ) {
+    MyCaseDetailViewModel notifier, {
+    EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(16, 16, 16, 0),
+  }) {
     // Only display when procedure has >= 2 cases
     if (procedure.truongHop.length < 2) {
       return const SizedBox.shrink();
@@ -166,7 +168,7 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
     // Collapsed state: case is selected and user hasn't tapped "Đổi"
     if (!isUnselected && !_isCaseExpanded) {
       return SectionCard(
-        margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        margin: margin,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -237,7 +239,7 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
 
     // Expanded / Unselected state
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      margin: margin,
       decoration: BoxDecoration(
         color: isUnselected
             ? theme.colorScheme.primaryContainer.withAlpha(40)
@@ -452,6 +454,288 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
         ? (daCoCount / totalPapers).clamp(0.0, 1.0)
         : 0.0;
 
+    // ── Các khối giao diện dùng chung cho điện thoại và web ─────────────────
+    Widget summaryCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Stat Counts
+            Row(
+              children: [
+                Expanded(
+                  child: _buildStatBox(
+                    context,
+                    label: AppStrings.readyCountLabel,
+                    count: daCoCount,
+                    color: AppColors.success,
+                    bgColor: AppColors.successContainer,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildStatBox(
+                    context,
+                    label: AppStrings.missingCountLabel,
+                    count: chuaCoCount,
+                    color: AppColors.error,
+                    bgColor: AppColors.primaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildStatBox(
+                    context,
+                    label: AppStrings.unknownCountLabel,
+                    count: chuaRoCount,
+                    color: AppColors.info,
+                    bgColor: AppColors.infoContainer,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Progress bar
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    '$daCoCount/$totalPapers ${AppStrings.papersReadySuffix}',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text(
+                  '${(progress * 100).toInt()}%',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: progress,
+              borderRadius: BorderRadius.circular(4),
+              minHeight: 8,
+            ),
+            const SizedBox(height: 12),
+
+            // Disclaimer notice
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.infoBannerBackground,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.goldBorder.withAlpha(120),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: AppColors.goldText,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      AppStrings.preparationDisclaimer,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.goldText,
+                        fontStyle: FontStyle.italic,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget missingCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        child: missingPapers.isEmpty
+            ? Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      AppStrings.noMissingPapers,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int i = 0; i < missingPapers.length; i++) ...[
+                    if (i > 0) const Divider(height: 16),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            missingPapers[i].tenGiayTo,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        StatusChip.paperStatus(
+                          context,
+                          caseItem.checklist[missingPapers[i].id] ??
+                              TrangThaiGiayTo.chuaRo,
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+      );
+    }
+
+    // ── Bố cục 2 cột cho web (màn hình rộng). Điện thoại không bao giờ chạy nhánh này.
+    final isWideWeb = kIsWeb && MediaQuery.of(context).size.width >= 900;
+    const wideGap = EdgeInsets.only(bottom: 12);
+
+    Widget wideGroup(String title, List<ThanhPhanHoSo> papers) {
+      Widget paperCard(ThanhPhanHoSo paper) {
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.cardLight,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.cardBorder, width: 1.0),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.cardShadow,
+                blurRadius: 12,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(14),
+          child: _buildPaperItem(
+            context,
+            caseItem,
+            paper,
+            caseItem.checklist[paper.id] ?? TrangThaiGiayTo.chuaRo,
+            notifier,
+            fillHeight: true,
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(
+              title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+          for (int i = 0; i < papers.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: paperCard(papers[i])),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: i + 1 < papers.length
+                          ? paperCard(papers[i + 1])
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    final Widget wideBody = !isWideWeb
+        ? const SizedBox.shrink()
+        : Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1400),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Cột trái: xác định trường hợp + danh sách giấy tờ theo nhóm (lưới 2 cột)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildDetermineCaseCard(
+                          context,
+                          caseItem,
+                          procedure,
+                          notifier,
+                          margin: wideGap,
+                        ),
+                        for (final entry in groupedPapers.entries)
+                          wideGroup(entry.key, entry.value),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Cột phải: tổng hợp tiến độ + giấy tờ còn thiếu
+                  SizedBox(
+                    width: 400,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        summaryCard(wideGap),
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            AppStrings.missingPapersTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        missingCard(wideGap),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppHeader(
@@ -481,121 +765,20 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
         intensity: AppBackgroundIntensity.subtle,
         child: SafeArea(
           child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 40),
-          child: Column(
+          padding: isWideWeb
+              ? const EdgeInsets.fromLTRB(24, 12, 24, 40)
+              : const EdgeInsets.only(bottom: 40),
+          child: isWideWeb
+              ? wideBody
+              : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // ── 1. Thẻ xác định trường hợp của bạn (nếu có >= 2 trường hợp) ───
               _buildDetermineCaseCard(context, caseItem, procedure, notifier),
 
               // ── 2. Thẻ tổng hợp tiến độ & thống kê ────────────────────────
-              SectionCard(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Stat Counts
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildStatBox(
-                            context,
-                            label: AppStrings.readyCountLabel,
-                            count: daCoCount,
-                            color: AppColors.success,
-                            bgColor: AppColors.successContainer,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildStatBox(
-                            context,
-                            label: AppStrings.missingCountLabel,
-                            count: chuaCoCount,
-                            color: AppColors.error,
-                            bgColor: AppColors.primaryContainer,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildStatBox(
-                            context,
-                            label: AppStrings.unknownCountLabel,
-                            count: chuaRoCount,
-                            color: AppColors.info,
-                            bgColor: AppColors.infoContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Progress bar
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '$daCoCount/$totalPapers ${AppStrings.papersReadySuffix}',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Text(
-                          '${(progress * 100).toInt()}%',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    LinearProgressIndicator(
-                      value: progress,
-                      borderRadius: BorderRadius.circular(4),
-                      minHeight: 8,
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Disclaimer notice
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.infoBannerBackground,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.goldBorder.withAlpha(120),
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.info_outline,
-                            size: 16,
-                            color: AppColors.goldText,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              AppStrings.preparationDisclaimer,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.goldText,
-                                fontStyle: FontStyle.italic,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              summaryCard(
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               ),
 
               // ── 3. Danh sách giấy tờ theo nhóm ─────────────────────────────
@@ -646,54 +829,8 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              SectionCard(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: missingPapers.isEmpty
-                    ? Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle_rounded,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              AppStrings.noMissingPapers,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (int i = 0; i < missingPapers.length; i++) ...[
-                            if (i > 0) const Divider(height: 16),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    missingPapers[i].tenGiayTo,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                StatusChip.paperStatus(
-                                  context,
-                                  caseItem.checklist[missingPapers[i].id] ??
-                                      TrangThaiGiayTo.chuaRo,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
+              missingCard(
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               ),
             ],
           ),
@@ -747,8 +884,9 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
     HoSoCuaToi caseItem,
     ThanhPhanHoSo paper,
     TrangThaiGiayTo currentStatus,
-    MyCaseDetailViewModel notifier,
-  ) {
+    MyCaseDetailViewModel notifier, {
+    bool fillHeight = false,
+  }) {
     final theme = Theme.of(context);
 
     final countParts = <String>[];
@@ -842,6 +980,8 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
           ],
         ),
 
+        // Web (lưới 2 cột): đẩy cụm chọn trạng thái xuống đáy để các thẻ cùng hàng thẳng hàng.
+        if (fillHeight) const Spacer(),
         const SizedBox(height: 12),
 
         // 3-choice SegmentedButton: Đã có / Chưa có / Chưa rõ (mặc định Chưa rõ)

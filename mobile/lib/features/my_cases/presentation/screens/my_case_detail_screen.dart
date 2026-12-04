@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -402,6 +403,646 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
 
     final isDark = theme.brightness == Brightness.dark;
 
+    // ── Các khối giao diện dùng chung cho điện thoại và web ─────────────────
+    Widget procedureCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        onTap: () {
+          final thQuery = caseItem.truongHopId != null
+              ? '?truongHopId=${caseItem.truongHopId}'
+              : '';
+          context.push('/procedures/${caseItem.thuTuc.id}$thQuery');
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        caseItem.thuTuc.maThuTuc,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        caseItem.thuTuc.ten,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(
+                  Icons.category_outlined,
+                  size: 16,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${AppStrings.caseLabel}: ${selectedTruongHop?.ten ?? AppStrings.noCaseSelected}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            if (procedure.truongHop.length >= 2) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => _showChangeCaseBottomSheet(
+                  context,
+                  procedure,
+                  caseItem.truongHopId,
+                  notifier,
+                ),
+                icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                label: const Text(AppStrings.changeCaseAction),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    // [web] = true: màu riêng cho giao diện web. Điện thoại gọi không có tham số nên giữ màu cũ.
+    Widget statusChip(TrangThaiHoSo step, {bool web = false}) {
+      final isCurrent = caseItem.trangThai == step;
+      return InkWell(
+        onTap: () => notifier.updateStatus(step),
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
+          decoration: BoxDecoration(
+            color: web
+                ? (isCurrent
+                      ? AppColors.primary
+                      : (isDark ? AppColors.surfaceDark : Colors.white))
+                : (isCurrent
+                      ? theme.colorScheme.primaryContainer
+                      : theme.colorScheme.surfaceContainerHighest
+                            .withAlpha(100)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: web
+                  ? (isCurrent ? AppColors.primary : AppColors.cardBorder)
+                  : (isCurrent
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.outlineVariant),
+              width: isCurrent ? 2 : 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isCurrent) ...[
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 16,
+                  color: web
+                      ? Colors.white
+                      : theme.colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                step.displayName,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: isCurrent
+                      ? (web
+                            ? Colors.white
+                            : theme.colorScheme.onPrimaryContainer)
+                      : theme.colorScheme.onSurface,
+                  fontWeight: isCurrent
+                      ? FontWeight.bold
+                      : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget paperSummaryCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        onTap: () => context.push('/my-cases/${caseItem.id}/check'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    AppStrings.paperStatusSummary,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.successContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '$daCoCount',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.success,
+                          ),
+                        ),
+                        Text(
+                          AppStrings.readyCountLabel,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.success,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '$chuaCoCount',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.error,
+                          ),
+                        ),
+                        Text(
+                          AppStrings.missingCountLabel,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.error,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.infoContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '$chuaRoCount',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.info,
+                          ),
+                        ),
+                        Text(
+                          AppStrings.unknownCountLabel,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.info,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: progress,
+              borderRadius: BorderRadius.circular(4),
+              minHeight: 6,
+            ),
+            const SizedBox(height: 14),
+            FilledButton.tonalIcon(
+              onPressed: () =>
+                  context.push('/my-cases/${caseItem.id}/check'),
+              icon: Icon(
+                Icons.checklist_rounded,
+                size: 18,
+                color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+              ),
+              label: Text(
+                AppStrings.checkPapersAction,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  height: 1.35,
+                  color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                ),
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
+                foregroundColor: isDark ? AppColors.goldTextDark : AppColors.goldText,
+                side: const BorderSide(color: AppColors.goldBorder, width: 1.5),
+                minimumSize: const Size(double.infinity, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget agencyCard(EdgeInsetsGeometry margin) {
+      return SectionCard(
+        margin: margin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Nơi dự định nộp
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.place_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              title: const Text(
+                AppStrings.intendedAgency,
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                intendedAgency?.ten ?? AppStrings.unselected,
+                style: TextStyle(
+                  color: intendedAgency == null
+                      ? theme.colorScheme.onSurfaceVariant
+                      : null,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () async {
+                await context.push(
+                  '/find-agency?thuTucId=${procedure.id}&caseId=${caseItem.id}&slot=du_dinh&from=case',
+                );
+                notifier.loadCaseDetail();
+              },
+            ),
+            const Divider(height: 1),
+            // Nơi thực tế đã nộp
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.domain_outlined,
+                color: theme.colorScheme.secondary,
+              ),
+              title: const Text(
+                AppStrings.actualAgency,
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                actualAgency?.ten ?? AppStrings.unselected,
+                style: TextStyle(
+                  color: actualAgency == null
+                      ? theme.colorScheme.onSurfaceVariant
+                      : null,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () async {
+                await context.push(
+                  '/find-agency?thuTucId=${procedure.id}&caseId=${caseItem.id}&slot=thuc_te&from=case',
+                );
+                notifier.loadCaseDetail();
+              },
+            ),
+          ],
+        ),
+      );
+    }
+
+    final dateRows = <Widget>[
+      // Ngày nộp picker
+      InkWell(
+        onTap: () => _pickDate(
+          context,
+          notifier,
+          isSubmissionDate: true,
+          currentDate: caseItem.ngayNop,
+        ),
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                Icons.event_available_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.submittedDate,
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(
+                            color: theme
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      caseItem.ngayNop != null
+                          ? _formatDate(caseItem.ngayNop!)
+                          : AppStrings.unselected,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              if (caseItem.ngayNop != null)
+                IconButton(
+                  icon: const Icon(
+                    Icons.clear_rounded,
+                    size: 20,
+                  ),
+                  tooltip: AppStrings.clearSelection,
+                  onPressed: () => notifier.updateDetails(
+                    clearNgayNop: true,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const Divider(height: 16),
+
+      // Ngày hẹn picker
+      InkWell(
+        onTap: () => _pickDate(
+          context,
+          notifier,
+          isSubmissionDate: false,
+          currentDate: caseItem.ngayHen,
+        ),
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                Icons.event_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.expectedReturnDate,
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(
+                            color: theme
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      caseItem.ngayHen != null
+                          ? _formatDate(caseItem.ngayHen!)
+                          : AppStrings.unselected,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              if (caseItem.ngayHen != null)
+                IconButton(
+                  icon: const Icon(
+                    Icons.clear_rounded,
+                    size: 20,
+                  ),
+                  tooltip: AppStrings.clearSelection,
+                  onPressed: () => notifier.updateDetails(
+                    clearNgayHen: true,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ];
+
+    final inputFields = <Widget>[
+      // Mã hồ sơ TextField (tự lưu khi blur / thoát, max 100)
+      TextField(
+        controller: _maHoSoController,
+        focusNode: _maHoSoFocusNode,
+        maxLength: 100,
+        decoration: InputDecoration(
+          labelText: AppStrings.caseCode,
+          hintText: AppStrings.caseCodeHint,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+        ),
+        onEditingComplete: _autoSaveTextInputs,
+      ),
+      const SizedBox(height: 12),
+
+      // Ghi chú TextField (tự lưu khi blur / thoát, nhiều dòng)
+      TextField(
+        controller: _ghiChuController,
+        focusNode: _ghiChuFocusNode,
+        minLines: 3,
+        maxLines: 5,
+        decoration: InputDecoration(
+          labelText: AppStrings.notes,
+          hintText: AppStrings.notesHint,
+          alignLabelWithHint: true,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+        ),
+        onEditingComplete: _autoSaveTextInputs,
+      ),
+    ];
+
+    Widget askAiButton() {
+      return FilledButton.tonalIcon(
+        onPressed: () {
+          _autoSaveTextInputs();
+          context.push(
+            AppRoutes.chat,
+            extra: caseItem.thuTuc.maThuTuc,
+          );
+        },
+        icon: Icon(
+          Icons.smart_toy_outlined,
+          size: 20,
+          color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+        ),
+        label: Text(
+          AppStrings.askAiAboutThisCase,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            height: 1.35,
+            color: isDark ? AppColors.goldTextDark : AppColors.goldText,
+          ),
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
+          foregroundColor: isDark ? AppColors.goldTextDark : AppColors.goldText,
+          side: const BorderSide(color: AppColors.goldBorder, width: 1.5),
+          minimumSize: const Size(double.infinity, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
+
+    // ── Bố cục 2 cột cho web (màn hình rộng). Điện thoại không bao giờ chạy nhánh này.
+    final isWideWeb = kIsWeb && MediaQuery.of(context).size.width >= 900;
+    const wideGap = EdgeInsets.only(bottom: 12);
+    final Widget wideBody = !isWideWeb
+        ? const SizedBox.shrink()
+        : Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1400),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Cột trái: thủ tục, trạng thái, tóm tắt giấy tờ, mã hồ sơ & ghi chú
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        procedureCard(wideGap),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            AppStrings.statusTimeline,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final step in TrangThaiHoSo.values)
+                              IntrinsicWidth(
+                                child: statusChip(step, web: true),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        paperSummaryCard(wideGap),
+                        SectionCard(
+                          margin: wideGap,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: inputFields,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Cột phải: nơi nộp, ngày nộp & hẹn, nút hỏi trợ lý
+                  SizedBox(
+                    width: 360,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        agencyCard(wideGap),
+                        SectionCard(
+                          margin: wideGap,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: dateRows,
+                          ),
+                        ),
+                        askAiButton(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, _) {
@@ -455,91 +1096,17 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
+            padding: isWideWeb
+                ? const EdgeInsets.fromLTRB(24, 12, 24, 24)
+                : const EdgeInsets.only(bottom: 24),
+            child: isWideWeb
+                ? wideBody
+                : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // ── B. Thẻ thủ tục ──────────────────────────────────────────
-                SectionCard(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  onTap: () {
-                    final thQuery = caseItem.truongHopId != null
-                        ? '?truongHopId=${caseItem.truongHopId}'
-                        : '';
-                    context.push('/procedures/${caseItem.thuTuc.id}$thQuery');
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  caseItem.thuTuc.maThuTuc,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  caseItem.thuTuc.ten,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.category_outlined,
-                            size: 16,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              '${AppStrings.caseLabel}: ${selectedTruongHop?.ten ?? AppStrings.noCaseSelected}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (procedure.truongHop.length >= 2) ...[
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          onPressed: () => _showChangeCaseBottomSheet(
-                            context,
-                            procedure,
-                            caseItem.truongHopId,
-                            notifier,
-                          ),
-                          icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                          label: const Text(AppStrings.changeCaseAction),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 48),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                procedureCard(
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 ),
 
                 // ── C. Thanh trạng thái 5 bước ngang cuộn được ───────────────
@@ -565,282 +1132,19 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                     scrollDirection: Axis.horizontal,
                     itemCount: TrangThaiHoSo.values.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final step = TrangThaiHoSo.values[index];
-                      final isCurrent = caseItem.trangThai == step;
-                      return InkWell(
-                        onTap: () => notifier.updateStatus(step),
-                        borderRadius: BorderRadius.circular(20),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isCurrent
-                                ? theme.colorScheme.primaryContainer
-                                : theme.colorScheme.surfaceContainerHighest
-                                      .withAlpha(100),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isCurrent
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              width: isCurrent ? 2 : 1,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isCurrent) ...[
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  size: 16,
-                                  color: theme.colorScheme.onPrimaryContainer,
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Text(
-                                step.displayName,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: isCurrent
-                                      ? theme.colorScheme.onPrimaryContainer
-                                      : theme.colorScheme.onSurface,
-                                  fontWeight: isCurrent
-                                      ? FontWeight.bold
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                    itemBuilder: (context, index) =>
+                        statusChip(TrangThaiHoSo.values[index]),
                   ),
                 ),
 
                 // ── D. Nút Kiểm tra giấy tờ & Tóm tắt ────────────────────────
-                SectionCard(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  onTap: () => context.push('/my-cases/${caseItem.id}/check'),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              AppStrings.paperStatusSummary,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.successContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    '$daCoCount',
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.success,
-                                    ),
-                                  ),
-                                  Text(
-                                    AppStrings.readyCountLabel,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: AppColors.success,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 10.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    '$chuaCoCount',
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.error,
-                                    ),
-                                  ),
-                                  Text(
-                                    AppStrings.missingCountLabel,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: AppColors.error,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 10.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.infoContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    '$chuaRoCount',
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.info,
-                                    ),
-                                  ),
-                                  Text(
-                                    AppStrings.unknownCountLabel,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: AppColors.info,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 10.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      LinearProgressIndicator(
-                        value: progress,
-                        borderRadius: BorderRadius.circular(4),
-                        minHeight: 6,
-                      ),
-                      const SizedBox(height: 14),
-                      FilledButton.tonalIcon(
-                        onPressed: () =>
-                            context.push('/my-cases/${caseItem.id}/check'),
-                        icon: Icon(
-                          Icons.checklist_rounded,
-                          size: 18,
-                          color: isDark ? AppColors.goldTextDark : AppColors.goldText,
-                        ),
-                        label: Text(
-                          AppStrings.checkPapersAction,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            height: 1.35,
-                            color: isDark ? AppColors.goldTextDark : AppColors.goldText,
-                          ),
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
-                          foregroundColor: isDark ? AppColors.goldTextDark : AppColors.goldText,
-                          side: const BorderSide(color: AppColors.goldBorder, width: 1.5),
-                          minimumSize: const Size(double.infinity, 46),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                paperSummaryCard(
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 ),
 
                 // ── E. Nơi dự định nộp & Nơi thực tế đã nộp ───────────────────
-                SectionCard(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Nơi dự định nộp
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          Icons.place_outlined,
-                          color: theme.colorScheme.primary,
-                        ),
-                        title: const Text(
-                          AppStrings.intendedAgency,
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          intendedAgency?.ten ?? AppStrings.unselected,
-                          style: TextStyle(
-                            color: intendedAgency == null
-                                ? theme.colorScheme.onSurfaceVariant
-                                : null,
-                          ),
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () async {
-                          await context.push(
-                            '/find-agency?thuTucId=${procedure.id}&caseId=${caseItem.id}&slot=du_dinh&from=case',
-                          );
-                          notifier.loadCaseDetail();
-                        },
-                      ),
-                      const Divider(height: 1),
-                      // Nơi thực tế đã nộp
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          Icons.domain_outlined,
-                          color: theme.colorScheme.secondary,
-                        ),
-                        title: const Text(
-                          AppStrings.actualAgency,
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          actualAgency?.ten ?? AppStrings.unselected,
-                          style: TextStyle(
-                            color: actualAgency == null
-                                ? theme.colorScheme.onSurfaceVariant
-                                : null,
-                          ),
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () async {
-                          await context.push(
-                            '/find-agency?thuTucId=${procedure.id}&caseId=${caseItem.id}&slot=thuc_te&from=case',
-                          );
-                          notifier.loadCaseDetail();
-                        },
-                      ),
-                    ],
-                  ),
+                agencyCard(
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 ),
 
                 // ── F. Ngày nộp, Ngày hẹn, Mã hồ sơ, Ghi chú ──────────────────
@@ -852,168 +1156,10 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Ngày nộp picker
-                      InkWell(
-                        onTap: () => _pickDate(
-                          context,
-                          notifier,
-                          isSubmissionDate: true,
-                          currentDate: caseItem.ngayNop,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.event_available_outlined,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppStrings.submittedDate,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      caseItem.ngayNop != null
-                                          ? _formatDate(caseItem.ngayNop!)
-                                          : AppStrings.unselected,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (caseItem.ngayNop != null)
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.clear_rounded,
-                                    size: 20,
-                                  ),
-                                  tooltip: AppStrings.clearSelection,
-                                  onPressed: () => notifier.updateDetails(
-                                    clearNgayNop: true,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const Divider(height: 16),
-
-                      // Ngày hẹn picker
-                      InkWell(
-                        onTap: () => _pickDate(
-                          context,
-                          notifier,
-                          isSubmissionDate: false,
-                          currentDate: caseItem.ngayHen,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.event_outlined,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppStrings.expectedReturnDate,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      caseItem.ngayHen != null
-                                          ? _formatDate(caseItem.ngayHen!)
-                                          : AppStrings.unselected,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (caseItem.ngayHen != null)
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.clear_rounded,
-                                    size: 20,
-                                  ),
-                                  tooltip: AppStrings.clearSelection,
-                                  onPressed: () => notifier.updateDetails(
-                                    clearNgayHen: true,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      ...dateRows,
                       const Divider(height: 24),
 
-                      // Mã hồ sơ TextField (tự lưu khi blur / thoát, max 100)
-                      TextField(
-                        controller: _maHoSoController,
-                        focusNode: _maHoSoFocusNode,
-                        maxLength: 100,
-                        decoration: InputDecoration(
-                          labelText: AppStrings.caseCode,
-                          hintText: AppStrings.caseCodeHint,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                        onEditingComplete: _autoSaveTextInputs,
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Ghi chú TextField (tự lưu khi blur / thoát, nhiều dòng)
-                      TextField(
-                        controller: _ghiChuController,
-                        focusNode: _ghiChuFocusNode,
-                        minLines: 3,
-                        maxLines: 5,
-                        decoration: InputDecoration(
-                          labelText: AppStrings.notes,
-                          hintText: AppStrings.notesHint,
-                          alignLabelWithHint: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                        onEditingComplete: _autoSaveTextInputs,
-                      ),
+                      ...inputFields,
                     ],
                   ),
                 ),
@@ -1021,41 +1167,7 @@ class _MyCaseDetailScreenState extends ConsumerState<MyCaseDetailScreen> {
                 // ── G. Nút Hỏi trợ lý về hồ sơ này ───────────────────────────
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: FilledButton.tonalIcon(
-                    onPressed: () {
-                      _autoSaveTextInputs();
-                      context.push(
-                        AppRoutes.chat,
-                        extra: caseItem.thuTuc.maThuTuc,
-                      );
-                    },
-                    icon: Icon(
-                      Icons.smart_toy_outlined,
-                      size: 20,
-                      color: isDark ? AppColors.goldTextDark : AppColors.goldText,
-                    ),
-                    label: Text(
-                      AppStrings.askAiAboutThisCase,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        height: 1.35,
-                        color: isDark ? AppColors.goldTextDark : AppColors.goldText,
-                      ),
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
-                      foregroundColor: isDark ? AppColors.goldTextDark : AppColors.goldText,
-                      side: const BorderSide(color: AppColors.goldBorder, width: 1.5),
-                      minimumSize: const Size(double.infinity, 46),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+                  child: askAiButton(),
                 ),
               ],
             ),

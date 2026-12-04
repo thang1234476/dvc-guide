@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../shared/widgets/app_background.dart';
+import '../../../../shared/widgets/web_auth_card.dart';
 import '../../../../core/utils/auth_validators.dart';
 import '../../../../core/utils/redirect_utils.dart';
 import '../../data/repositories/auth_gate_repository.dart';
@@ -213,6 +214,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: WebAuthCard(
             child: AutofillGroup(
               child: Form(
                 key: _formKey,
@@ -540,6 +542,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),

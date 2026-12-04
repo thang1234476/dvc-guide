@@ -12,11 +12,9 @@ import '../models/auth_user.dart';
 /// Bản thật của [AuthRepository], gọi Spring Boot qua Dio.
 /// Backend bọc mọi response dạng { success, message, data, timestamp }.
 class ApiAuthRepository implements AuthRepository {
-  ApiAuthRepository({
-    required Dio dio,
-    required TokenStorage tokenStorage,
-  })  : _dio = dio,
-        _tokenStorage = tokenStorage;
+  ApiAuthRepository({required Dio dio, required TokenStorage tokenStorage})
+    : _dio = dio,
+      _tokenStorage = tokenStorage;
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
@@ -33,42 +31,37 @@ class ApiAuthRepository implements AuthRepository {
   }) {
     return _guard(() async {
       final name = tenHienThi.trim();
-      final res = await _dio.post(ApiEndpoints.register, data: {
-        'email': email.trim(),
-        'password': matKhau,
-        if (name.isNotEmpty) 'displayName': name,
-        'device': _device,
-      });
+      final res = await _dio.post(
+        ApiEndpoints.register,
+        data: {
+          'email': email.trim(),
+          'password': matKhau,
+          if (name.isNotEmpty) 'displayName': name,
+          'device': _device,
+        },
+      );
       return _saveSession(_data(res));
     });
   }
 
   @override
-  Future<AuthUser> login({
-    required String email,
-    required String matKhau,
-  }) {
-    return _guard(
-      () async {
-        final res = await _dio.post(ApiEndpoints.login, data: {
-          'email': email.trim(),
-          'password': matKhau,
-          'device': _device,
-        });
-        return _saveSession(_data(res));
-      },
-      unauthorized: AuthErrorCode.saiThongTin,
-    );
+  Future<AuthUser> login({required String email, required String matKhau}) {
+    return _guard(() async {
+      final res = await _dio.post(
+        ApiEndpoints.login,
+        data: {'email': email.trim(), 'password': matKhau, 'device': _device},
+      );
+      return _saveSession(_data(res));
+    }, unauthorized: AuthErrorCode.saiThongTin);
   }
-
 
   @override
   Future<AuthUser> loginWithGoogle({required String idToken}) {
     return _guard(() async {
-      final res = await _dio.post('/api/v1/auth/google', data: {
-        'idToken': idToken,
-        'device': _device,
-      });
+      final res = await _dio.post(
+        '/api/v1/auth/google',
+        data: {'idToken': idToken, 'device': _device},
+      );
       return _saveSession(_data(res));
     });
   }
@@ -114,11 +107,14 @@ class ApiAuthRepository implements AuthRepository {
     return _guard(() async {
       // Backend bắt buộc gửi remindersEnabled nên lấy giá trị hiện tại.
       final current = _data(await _dio.get(ApiEndpoints.me));
-      final res = await _dio.put(ApiEndpoints.me, data: {
-        'displayName': tenHienThi.trim(),
-        'localityId': diaPhuongId,
-        'remindersEnabled': current['remindersEnabled'] as bool? ?? true,
-      });
+      final res = await _dio.put(
+        ApiEndpoints.me,
+        data: {
+          'displayName': tenHienThi.trim(),
+          'localityId': diaPhuongId,
+          'remindersEnabled': current['remindersEnabled'] as bool? ?? true,
+        },
+      );
       return _userFromProfile(_data(res));
     });
   }
@@ -144,6 +140,34 @@ class ApiAuthRepository implements AuthRepository {
     });
   }
 
+  @override
+  Future<void> requestPasswordReset({required String email}) {
+    return _guard(() async {
+      await _dio.post(
+        ApiEndpoints.forgotPassword,
+        data: {'email': email.trim()},
+      );
+    });
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String matKhauMoi,
+  }) {
+    return _guard(() async {
+      await _dio.post(
+        ApiEndpoints.resetPassword,
+        data: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'newPassword': matKhauMoi,
+        },
+      );
+    });
+  }
+
   // ── Địa phương ──────────────────────────────────────────────────────────────
 
   @override
@@ -153,11 +177,13 @@ class ApiAuthRepository implements AuthRepository {
       return _dataList(res)
           // Chỉ lấy cấp cao nhất (tỉnh/thành), như bản mock.
           .where((m) => m['parentId'] == null)
-          .map((m) => DiaPhuong(
-                id: (m['id'] as num).toInt(),
-                ten: m['name'] as String,
-                loai: _loai(m['level'] as String?),
-              ))
+          .map(
+            (m) => DiaPhuong(
+              id: (m['id'] as num).toInt(),
+              ten: m['name'] as String,
+              loai: _loai(m['level'] as String?),
+            ),
+          )
           .toList();
     });
   }
@@ -173,19 +199,19 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   AuthUser _userFromProfile(Map<String, dynamic> p) => AuthUser(
-        id: p['id'] as String,
-        email: p['email'] as String,
-        tenHienThi: p['displayName'] as String?,
-        diaPhuongId: (p['localityId'] as num?)?.toInt(),
-      );
+    id: p['id'] as String,
+    email: p['email'] as String,
+    tenHienThi: p['displayName'] as String?,
+    diaPhuongId: (p['localityId'] as num?)?.toInt(),
+  );
 
   String _loai(String? level) => switch (level) {
-        'trung_uong' => 'Trung ương',
-        'tinh' => 'Tỉnh',
-        'huyen' => 'Huyện',
-        'xa' => 'Xã',
-        _ => '',
-      };
+    'trung_uong' => 'Trung ương',
+    'tinh' => 'Tỉnh',
+    'huyen' => 'Huyện',
+    'xa' => 'Xã',
+    _ => '',
+  };
 
   Map<String, dynamic> _body(Response res) {
     final raw = res.data;
