@@ -9,6 +9,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
@@ -49,6 +50,21 @@ public class HttpAiServiceClient implements AiServiceClient {
                     .body(request)
                     .retrieve()
                     .body(Answer.class);
+        } catch (RestClientResponseException exception) {
+            // Only map known machine-readable codes. Never expose arbitrary
+            // upstream text, prompts or infrastructure details to the client.
+            if (exception.getStatusCode().value() == 503 || exception.getStatusCode().value() == 422) {
+                try {
+                    var error = exception.getResponseBodyAs(java.util.Map.class);
+                    String code = error == null ? "" : String.valueOf(error.get("code"));
+                    if ("ANSWER_TOO_LONG".equals(code)) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                            "Câu trả lời chưa hoàn tất vì vượt giới hạn độ dài. Bạn chọn một thủ tục và hỏi riêng từng nội dung; có thể mở Xem chi tiết để đọc đầy đủ.", exception);
+                    if ("CONTEXT_TOO_LONG".equals(code)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                            "Câu hỏi cần quá nhiều ngữ cảnh. Bạn chọn một thủ tục hoặc tách thành các câu hỏi cụ thể hơn.", exception);
+                } catch (ResponseStatusException known) { throw known; }
+                catch (RuntimeException ignored) { /* Unknown upstream format uses the generic service error. */ }
+            }
+            throw unavailable(exception);
         } catch (RestClientException exception) {
             throw unavailable(exception);
         }

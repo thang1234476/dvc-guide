@@ -16,7 +16,9 @@ public final class ConversationDtos {
 
     public record Create(@Positive Integer procedureId, @Size(max = 500) String title) {}
 
-    public record Send(@NotBlank @Size(max = 2000) String content) {}
+    public record Send(@NotBlank @Size(max = 2000) String content, @Positive Integer procedureId) {
+        public Send(String content) { this(content, null); }
+    }
 
     public record Rate(@NotNull Boolean helpful, @Size(max = 1000) String notes) {}
 
@@ -35,7 +37,7 @@ public final class ConversationDtos {
     public record MessageView(long id, MessageRole role, String content, AnswerStatus answerStatus,
                               List<String> sourceCodes, Instant createdAt, RatingView rating, AssistantData assistant) {}
 
-    public record ProcedureLink(int id, String code, String name, int version, String detailUrl) {}
+    public record ProcedureLink(int id, String code, String name, int version, String detailUrl, String agencyName) {}
     public record AssistantData(String state, String flow, String answerScope, String detailsHint,
                                 List<ProcedureLink> procedures, List<ProcedureLink> options,
                                 List<ProcedureLink> related, List<com.dvcguide.server.integration.ai.AiServiceClient.FormLink> forms) {}

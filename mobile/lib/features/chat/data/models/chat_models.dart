@@ -1,11 +1,13 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../../shared/enums/procedure_enums.dart';
+import 'assistant_metadata.dart';
 
 part 'chat_models.freezed.dart';
 part 'chat_models.g.dart';
 
 @freezed
 class TinNhan with _$TinNhan {
+  @JsonSerializable(explicitToJson: true)
   const factory TinNhan({
     required int id,
     @JsonKey(name: 'vai_tro') required VaiTroTinNhan vaiTro,
@@ -15,10 +17,12 @@ class TinNhan with _$TinNhan {
     @JsonKey(name: 'diem_top1') double? diemTop1,
     @JsonKey(name: 'do_tre_ms') int? doTreMs,
     @JsonKey(name: 'model_phien_ban') String? modelPhienBan,
+    AssistantMetadata? assistant,
     @JsonKey(name: 'tao_luc') required DateTime taoLuc,
   }) = _TinNhan;
 
-  factory TinNhan.fromJson(Map<String, dynamic> json) => _$TinNhanFromJson(json);
+  factory TinNhan.fromJson(Map<String, dynamic> json) =>
+      _$TinNhanFromJson(json);
 }
 
 @freezed
@@ -29,7 +33,8 @@ class PhanHoi with _$PhanHoi {
     @JsonKey(name: 'ghi_chu') String? ghiChu,
   }) = _PhanHoi;
 
-  factory PhanHoi.fromJson(Map<String, dynamic> json) => _$PhanHoiFromJson(json);
+  factory PhanHoi.fromJson(Map<String, dynamic> json) =>
+      _$PhanHoiFromJson(json);
 }
 
 @freezed

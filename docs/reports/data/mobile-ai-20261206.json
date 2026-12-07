@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-06",
+  "scope": "Flutter chat -> Spring Boot -> AI-service/RAG",
+  "chat_flutter_tests": {
+    "passed": 25,
+    "failed": 0,
+    "new_tests": 13,
+    "log": "/tmp/dvc-mobile-chat-final.log"
+  },
+  "backend_tests": {
+    "tests": 68,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "/tmp/dvc-mobile-backend-tests.log"
+  },
+  "flutter_full_suite": {
+    "passed": 116,
+    "failed": 18,
+    "baseline": "HEAD exported to isolated temporary directory, offline pub get and full build_runner",
+    "baseline_failed": 18,
+    "new_failures": [],
+    "resolved_failures": [],
+    "existing_failures": [
+      "4. SettingsScreen - Widget Tests Bật công tắc mà quyền bị từ chối: công tắc tắt lại và hiện dialog giải thích",
+      "4. SettingsScreen - Widget Tests Giao diện công tắc nhắc lịch hiển thị đủ thông tin và nút thử nghiệm ở debug mode",
+      "Auth gate flow tap \"Tiếp tục với tư cách khách\" at gate -> goes to home and marks authGateSeen; relaunch goes straight to home",
+      "Home & Navigation Tests 1. Bottom navigation bar has exactly 4 tabs with correct labels and icons",
+      "Home & Navigation Tests 2. Search diacritics-insensitive \"dang ky khai sinh\" yields birth registration",
+      "Home & Navigation Tests 3. Multi-selecting 2 categories unions procedures belonging to either",
+      "Home & Navigation Tests 4. Filter chip \"Đã lưu\" filters only favorited procedures",
+      "Home & Navigation Tests 5. Tapping heart icon toggles favorite without navigating away",
+      "Home & Navigation Tests 6. Procedure with >=2 cases opens bottom sheet, selecting pushes with truongHopId",
+      "Home & Navigation Tests 7. Active cases section hides when empty and shows when there are active cases",
+      "Home & Navigation Tests 8. Back button from procedure detail opened from Chat tab returns to Chat tab",
+      "My Cases Widget Tests Editing case name via dialog updates title",
+      "My Cases Widget Tests MyCaseDetailScreen renders header, procedure card, 5 status steps, summary card, and no paper checklist",
+      "Onboarding screen \"Bắt đầu\" on last page writes seen flag and goes to login gate",
+      "Onboarding screen \"Bỏ qua\" writes seen flag and goes to login gate",
+      "Splash → destination onboarding seen and auth gate seen: navigates to home",
+      "Splash → destination onboarding seen, but auth gate not seen (guest): navigates to login",
+      "resolveEntryRoute unit tests 4. otherwise -> / (Trang chu)"
+    ]
+  },
+  "live_http": {
+    "passed": true,
+    "checks": [
+      "Register temporary H2 user and send Bearer token",
+      "Receive canonical choices from real RAG without generation",
+      "Select database ID in same conversation and receive dossier overview",
+      "Followup preserves selected procedure",
+      "Full database procedure detail matches source ID",
+      "History, rating and selected context survive reload"
+    ],
+    "elapsed_ms": 881,
+    "conversation_id": "d65c82d8-a37e-47d7-9d3f-24627ca67433",
+    "selected_id": 51,
+    "source_code": "1.000894",
+    "database": "isolated H2 at localhost:18080; temporary account removed",
+    "ai": "existing live AI-service; only source/choice routes, no new LLM generation",
+    "production_database_modified": false
+  },
+  "physical_device_tested": false,
+  "model_generation_benchmarked_in_this_run": false,
+  "database_migration_required": false,
+  "flutter_analysis": {
+    "scope": "lib/features/chat, app_constants and changed/new chat tests",
+    "issues": 0
+  },
+  "android_build": {
+    "variant": "debug",
+    "passed": true,
+    "artifact": "/home/thawn/worksapce/DVC/mobile/build/app/outputs/flutter-apk/app-debug.apk",
+    "size_bytes": 193007585,
+    "sha256": "26804034bfebe8935c5857373d802a3b6e627e2f2889d8846c6ed26d96b618ff",
+    "api_url": "http://192.168.1.27:8080",
+    "gradle_heap_limit_mb": 1536,
+    "warnings": [
+      "Android command-line tools SDK XML version mismatch warning; build succeeded"
+    ],
+    "physical_device_installed": false
+  }
+}

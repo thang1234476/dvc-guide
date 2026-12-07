@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-07",
+  "scope": "Provider-independent receiving addresses in My Cases",
+  "provider": "database",
+  "external_lookup_implemented": false,
+  "external_api_called": false,
+  "provided_credential_stored_or_used": false,
+  "reserved_key_variable": "AGENCY_LOOKUP_API_KEY (empty, unused)",
+  "database_migration_required": false,
+  "production_database_modified": false,
+  "location_preference": "Per-account/per-dossier on device; dossier choice precedes account locality; not synchronized across devices",
+  "validation": {
+    "backend": {
+      "tests": 72,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "/tmp/dvc-receiving-backend-full.log"
+    },
+    "flutter_receiving_tests": {
+      "passed": 18,
+      "failed": 0,
+      "log": "/tmp/dvc-receiving-flutter-tests.log"
+    },
+    "flutter_analysis": {
+      "issues": 0,
+      "log": "/tmp/dvc-receiving-analyze.log"
+    },
+    "android_debug_build": {
+      "passed": true,
+      "log": "/tmp/dvc-receiving-apk.log",
+      "api_url": "http://192.168.1.30:8080"
+    },
+    "physical_device_tested": false
+  }
+}

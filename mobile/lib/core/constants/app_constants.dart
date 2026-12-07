@@ -23,6 +23,14 @@ class AppConstants {
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 30);
   static const Duration sendTimeout = Duration(seconds: 30);
+  // Chat waits for CPU inference; ordinary APIs keep the short timeout above.
+  static const int _chatTimeoutSeconds = int.fromEnvironment(
+    'CHAT_TIMEOUT_SECONDS',
+    defaultValue: 930,
+  );
+  static const Duration chatReceiveTimeout = Duration(
+    seconds: _chatTimeoutSeconds > 0 ? _chatTimeoutSeconds : 930,
+  );
 
   // ── API Versioning ───────────────────────────────────────────────────────────
   static const String apiVersion = 'v1';
@@ -51,21 +59,21 @@ class AppConstants {
   static const String kNotificationTimeZone = 'Asia/Ho_Chi_Minh';
   static const String kReminderChannelId = 'dvc_case_reminders';
 
-    /// true = dùng dữ liệu giả cho auth (không cần backend).
+  /// true = dùng dữ liệu giả cho auth (không cần backend).
   /// Chạy: flutter run --dart-define=USE_MOCK_AUTH=true
   static const bool useMockAuth = bool.fromEnvironment(
     'USE_MOCK_AUTH',
     defaultValue: false,
   );
 
-    /// true = dùng dữ liệu giả cho thủ tục.
+  /// true = dùng dữ liệu giả cho thủ tục.
   /// Chạy: flutter run --dart-define=USE_MOCK_PROCEDURE=true
   static const bool useMockProcedure = bool.fromEnvironment(
     'USE_MOCK_PROCEDURE',
     defaultValue: false,
   );
 
-    static const bool useMockFeedback = bool.fromEnvironment(
+  static const bool useMockFeedback = bool.fromEnvironment(
     'USE_MOCK_FEEDBACK',
     defaultValue: false,
   );

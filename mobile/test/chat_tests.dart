@@ -1,3 +1,6 @@
+import 'helpers/chat_api_fake.dart';
+import 'package:dvc_guide_mobile/features/auth/presentation/viewmodels/auth_controller.dart';
+import 'package:dvc_guide_mobile/features/chat/data/repositories/conversation_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,8 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:dvc_guide_mobile/core/constants/app_strings.dart';
 import 'package:dvc_guide_mobile/core/services/url_launcher_service.dart';
 import 'package:dvc_guide_mobile/features/chat/data/models/chat_models.dart';
-import 'package:dvc_guide_mobile/features/chat/data/repositories/chat_repository_provider.dart';
-import 'package:dvc_guide_mobile/features/chat/data/repositories/mock_chat_repository.dart';
 import 'package:dvc_guide_mobile/features/chat/presentation/viewmodels/chat_viewmodel.dart';
 import 'package:dvc_guide_mobile/features/chat/presentation/widgets/chat_message_item.dart';
 import 'package:dvc_guide_mobile/features/chat/presentation/widgets/typing_indicator.dart';
@@ -232,21 +233,14 @@ void main() {
       },
     );
 
-    testWidgets(
-      'TypingIndicator renders 3 bouncing dots',
-      (tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(
-              body: TypingIndicator(),
-            ),
-          ),
-        );
+    testWidgets('TypingIndicator renders 3 bouncing dots', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: TypingIndicator())),
+      );
 
-        expect(find.byType(TypingIndicator), findsOneWidget);
-        await tester.pump(const Duration(milliseconds: 200));
-      },
-    );
+      expect(find.byType(TypingIndicator), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+    });
 
     testWidgets(
       '"Xem đầy đủ" button opens the first procedure in nguonTrichDan',
@@ -283,9 +277,7 @@ void main() {
             GoRoute(
               path: '/procedures/:id',
               builder: (context, state) => Scaffold(
-                body: Text(
-                  'PROCEDURE_DETAIL_${state.pathParameters['id']}',
-                ),
+                body: Text('PROCEDURE_DETAIL_${state.pathParameters['id']}'),
               ),
             ),
           ],
@@ -298,9 +290,7 @@ void main() {
                 MockProcedureRepository(),
               ),
             ],
-            child: MaterialApp.router(
-              routerConfig: router,
-            ),
+            child: MaterialApp.router(routerConfig: router),
           ),
         );
 
@@ -376,44 +366,31 @@ void main() {
     );
 
     test(
-      'two feedback buttons: helpful then not correct overwrites, tapping same retains feedback',
+      'local feedback without a saved conversation never sends a server rating',
       () async {
+        final api = ChatApiFake();
         final container = ProviderContainer(
           overrides: [
-            chatRepositoryProvider.overrideWithValue(MockChatRepository()),
+            authControllerProvider.overrideWith(ChatTestAuth.new),
+            conversationRepositoryProvider.overrideWith(
+              (ref) => api.repository,
+            ),
             procedureRepositoryProvider.overrideWithValue(
               MockProcedureRepository(),
             ),
           ],
         );
         addTearDown(container.dispose);
-
         final notifier = container.read(chatViewModelProvider(null).notifier);
-
-        // 1. Bấm "Hữu ích"
         await notifier.toggleFeedback(1, true);
         expect(container.read(chatViewModelProvider(null)).feedbacks[1], true);
-        final mockRepo =
-            container.read(chatRepositoryProvider) as MockChatRepository;
-        expect(
-          mockRepo.feedbacks.where((f) => f.tinNhanId == 1).single.huuIch,
-          true,
-        );
-
-        // 2. Bấm "Chưa đúng" -> GHI ĐÈ
+        await notifier.toggleFeedback(1, false);
+        expect(container.read(chatViewModelProvider(null)).feedbacks[1], false);
         await notifier.toggleFeedback(1, false);
         expect(container.read(chatViewModelProvider(null)).feedbacks[1], false);
         expect(
-          mockRepo.feedbacks.where((f) => f.tinNhanId == 1).single.huuIch,
-          false,
-        );
-
-        // 3. Bấm lại "Chưa đúng" -> GIỮ NGUYÊN (không bỏ chọn được)
-        await notifier.toggleFeedback(1, false);
-        expect(container.read(chatViewModelProvider(null)).feedbacks[1], false);
-        expect(
-          mockRepo.feedbacks.where((f) => f.tinNhanId == 1).single.huuIch,
-          false,
+          api.requests.where((request) => request.method == 'PUT'),
+          isEmpty,
         );
       },
     );

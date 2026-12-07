@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-07",
+  "verdict": "Not fully ready: core services and tested AI flows work, but mobile tests, running deployment and receiving-address data have gaps.",
+  "application_source_modified_during_audit": false,
+  "production_database_modified": false,
+  "automated_tests": {
+    "backend": {
+      "tests": 72,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "/tmp/dvc-audit-backend.log"
+    },
+    "ai_service": {
+      "passed": 70,
+      "failed": 0,
+      "log": "/tmp/dvc-audit-ai.log"
+    },
+    "admin": {
+      "passed": 8,
+      "failed": 0,
+      "log": "/tmp/dvc-audit-admin-tests.log"
+    },
+    "mobile": {
+      "counts": {
+        "passed": 125,
+        "failed": 18,
+        "skipped": 1
+      },
+      "failures": [
+        "My Cases Widget Tests MyCaseDetailScreen renders header, procedure card, 5 status steps, summary card, and no paper checklist",
+        "My Cases Widget Tests Editing case name via dialog updates title",
+        "resolveEntryRoute unit tests 4. otherwise -> / (Trang chu)",
+        "Splash → destination onboarding seen, but auth gate not seen (guest): navigates to login",
+        "Splash → destination onboarding seen and auth gate seen: navigates to home",
+        "Onboarding screen \"Bỏ qua\" writes seen flag and goes to login gate",
+        "Onboarding screen \"Bắt đầu\" on last page writes seen flag and goes to login gate",
+        "Auth gate flow tap \"Tiếp tục với tư cách khách\" at gate -> goes to home and marks authGateSeen; relaunch goes straight to home",
+        "Home & Navigation Tests 1. Bottom navigation bar has exactly 4 tabs with correct labels and icons",
+        "Home & Navigation Tests 2. Search diacritics-insensitive \"dang ky khai sinh\" yields birth registration",
+        "Home & Navigation Tests 3. Multi-selecting 2 categories unions procedures belonging to either",
+        "Home & Navigation Tests 4. Filter chip \"Đã lưu\" filters only favorited procedures",
+        "Home & Navigation Tests 5. Tapping heart icon toggles favorite without navigating away",
+        "Home & Navigation Tests 6. Procedure with >=2 cases opens bottom sheet, selecting pushes with truongHopId",
+        "Home & Navigation Tests 7. Active cases section hides when empty and shows when there are active cases",
+        "Home & Navigation Tests 8. Back button from procedure detail opened from Chat tab returns to Chat tab",
+        "4. SettingsScreen - Widget Tests Giao diện công tắc nhắc lịch hiển thị đủ thông tin và nút thử nghiệm ở debug mode",
+        "4. SettingsScreen - Widget Tests Bật công tắc mà quyền bị từ chối: công tắc tắt lại và hiện dialog giải thích"
+      ],
+      "new_vs_baseline": [],
+      "log": "/tmp/dvc-audit-mobile.jsonl"
+    },
+    "flutter_analysis": {
+      "errors": 0,
+      "warnings": 0,
+      "info": 2,
+      "log": "/tmp/dvc-audit-analyze.log"
+    }
+  },
+  "builds": {
+    "admin": {
+      "passed": true,
+      "log": "/tmp/dvc-audit-admin-build.log"
+    },
+    "android_release": {
+      "passed": true,
+      "artifact": "/home/thawn/worksapce/DVC/mobile/build/app/outputs/flutter-apk/app-release.apk",
+      "api_url": "http://192.168.1.30:8080",
+      "log": "/tmp/dvc-audit-apk-release.log"
+    },
+    "flutter_web": {
+      "passed": false,
+      "reason": "Web platform not configured",
+      "log": "/tmp/dvc-audit-mobile-web.log"
+    }
+  },
+  "live_checks": {
+    "backend_health": "HTTP 200 UP at /api/v1/health",
+    "ai_health": "HTTP 200 UP, 198 procedures, tthc-v3.2 runtime, tthc-v3:q8 model available",
+    "admin_http": 200,
+    "lan_backend_http": 200,
+    "temporary_H2_end_to_end": {
+      "passed": true,
+      "checks": [
+        "Register temporary H2 user and send Bearer token",
+        "Receive canonical choices from real RAG without generation",
+        "Select database ID in same conversation and receive dossier overview",
+        "Followup preserves selected procedure",
+        "Full database procedure detail matches source ID",
+        "History, rating and selected context survive reload"
+      ],
+      "elapsed_ms": 1182,
+      "conversation_id": "80b05278-7908-495b-8461-c2e6a63bc9e2",
+      "selected_id": 51,
+      "source_code": "1.000894"
+    },
+    "ollama_tiny_generation": {
+      "http_status": 200,
+      "content": "OK",
+      "done_reason": "stop",
+      "elapsed_seconds": 6.62,
+      "eval_count": 2,
+      "keep_alive": 0,
+      "num_ctx": 1024,
+      "scope": "model load and tiny generation only, not RAG answer quality"
+    },
+    "real_RAG_generation": {
+      "scope": "one live RAG question requiring generation; not a general accuracy benchmark",
+      "http_status": 200,
+      "status": "answered",
+      "flow": "answered",
+      "source_codes": [
+        "1.000894"
+      ],
+      "answer": "Kết quả: Giấy chứng nhận kết hôn\n\nNguồn: Thủ tục đăng ký kết hôn",
+      "model": "tthc-v3:q8",
+      "latency_ms": 20875,
+      "expected_result_present": true,
+      "elapsed_seconds": 20.91,
+      "test_model_unload_status": 200
+    },
+    "receiving_directory": {
+      "procedures_checked": 198,
+      "procedures_with_agency_links": 0,
+      "procedures_with_receiving_addresses": 0,
+      "unique_linked_agencies": 0,
+      "errors": 0,
+      "source": "read-only HTTP API on running backend; published procedures only"
+    },
+    "catalog_consistency": {
+      "published_procedures": 198,
+      "rag_snapshot_procedures": 198,
+      "missing_codes": [],
+      "id_or_version_mismatches": [],
+      "scope": "Live backend list compared with persisted RAG snapshot, not an exhaustive retrieval relevance benchmark"
+    }
+  },
+  "secret_pattern_scan": {
+    "scope": "tracked UTF-8 files under 3 MB; prefix/private-key checks only",
+    "matching_files": [],
+    "not_a_complete_security_audit": true
+  },
+  "findings": [
+    {
+      "priority": 1,
+      "area": "Mobile UI",
+      "finding": "ListTile assertions in dossier detail and reminder settings: decorated container hides Material background/ink. Four failing widget tests in these areas.",
+      "file": "/home/thawn/worksapce/DVC/mobile/lib/shared/widgets/section_card.dart",
+      "line": 32,
+      "action": "Adjust Material/Ink composition, then rerun dossier/reminder tests."
+    },
+    {
+      "priority": 1,
+      "area": "Running backend deployment",
+      "finding": "Live backend OpenAPI does not include /api/v1/procedures/{id}/receiving-agencies, although current source and tests include it.",
+      "action": "Restart backend with current code before testing the new receiving-address screen."
+    },
+    {
+      "priority": 1,
+      "area": "Receiving-address data",
+      "finding": "Read-only HTTP checks of all 198 published procedures returned zero linked receiving agencies and zero receiving addresses.",
+      "action": "Populate and validate agency/address/locality data and procedure-agency links before expecting addresses in the screen."
+    },
+    {
+      "priority": 2,
+      "area": "Mobile auth/navigation tests",
+      "finding": "Guest/onboarding tests assume guest access while current route resolver and router require login. Some home tests do not override the real procedure repository with test fixtures. Tests and current behavior need reconciliation.",
+      "files": [
+        "/home/thawn/worksapce/DVC/mobile/lib/core/routing/entry_route_resolver.dart",
+        "/home/thawn/worksapce/DVC/mobile/lib/app/router/app_router.dart",
+        "/home/thawn/worksapce/DVC/mobile/test/home_navigation_test.dart",
+        "/home/thawn/worksapce/DVC/mobile/test/splash_onboarding_test.dart"
+      ]
+    },
+    {
+      "priority": 2,
+      "area": "External receiving-address lookup",
+      "finding": "Only the database provider exists. External AI address lookup is not implemented; adding an API key does not enable it.",
+      "file": "/home/thawn/worksapce/DVC/server/src/main/java/com/dvcguide/server/procedure/service/ReceivingAgencyLookupService.java"
+    },
+    {
+      "priority": 3,
+      "area": "Flutter analysis",
+      "finding": "Two informational style suggestions; no analysis errors or warnings.",
+      "files": [
+        "/home/thawn/worksapce/DVC/mobile/lib/features/home/presentation/screens/home_web_screen.dart:476",
+        "/home/thawn/worksapce/DVC/mobile/lib/shared/widgets/web_app_bar.dart:75"
+      ]
+    },
+    {
+      "priority": 3,
+      "area": "Flutter web",
+      "finding": "Flutter has no web platform configuration; web build cannot run. This is separate from the React admin, whose build passed."
+    }
+  ],
+  "limitations": [
+    "No Android device attached to ADB; no physical handset interaction tested.",
+    "iOS not built on this Linux machine.",
+    "Admin helper tests/build and backend tests passed; not every admin browser interaction was manually exercised.",
+    "One real generated answer is a smoke check, not a general accuracy or load benchmark.",
+    "Direct JDBC aggregate probe did not connect; directory/data checks were performed through the running read-only HTTP APIs instead."
+  ],
+  "cleanup": {
+    "temporary_H2_backend_stopped": true,
+    "user_services_not_restarted_or_stopped": true,
+    "Ollama_model_loaded_by_audit_unloaded": true
+  },
+  "follow_up_reports": [
+    "docs/reports/data/mobile-regression-fixes-20261207.json"
+  ]
+}

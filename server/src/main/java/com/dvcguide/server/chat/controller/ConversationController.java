@@ -74,7 +74,7 @@ public class ConversationController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<Exchange> send(@AuthenticationPrincipal UserSession user, @PathVariable String id,
                                       @Valid @RequestBody Send body) {
-        return ApiResponse.success(chat.send(user.userId(), id, body.content()));
+        return ApiResponse.success(chat.send(user.userId(), id, body.content(), body.procedureId()));
     }
 
     @PutMapping("/{id}/messages/{messageId}/rating")

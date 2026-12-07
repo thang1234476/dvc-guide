@@ -34,20 +34,24 @@ class OllamaClient:
         if self.num_ctx < 1 or self.num_predict < 1:
             raise ValueError('Ngân sách context và token sinh phải dương.')
 
-    async def chat(self, messages: list[dict[str, str]], response_schema: dict[str, Any] | None=None) -> str:
+    async def chat(self, messages: list[dict[str, str]], response_schema: dict[str, Any] | None=None, *, num_ctx: int | None=None) -> str:
         if not self.model:
             raise OllamaUnavailable('Dịch vụ AI chưa được cấu hình mô hình Ollama.')
         payload = {'model': self.model, 'messages': messages, 'stream': False}
         if response_schema is not None:
             payload.update(format=response_schema, options={'temperature': 0.1, 'num_predict': 768})
         else:
-            payload.update(think=False, options={'temperature': 0, 'num_ctx': self.num_ctx, 'num_predict': self.num_predict})
+            context = self.num_ctx if num_ctx is None else num_ctx
+            if context < 1 or context > self.num_ctx:
+                raise ValueError('Cửa sổ ngữ cảnh nằm ngoài giới hạn cấu hình.')
+            payload.update(think=False, options={'temperature': 0, 'num_ctx': context, 'num_predict': self.num_predict})
         try:
             response = await self._http.post('/api/chat', json=payload)
             response.raise_for_status()
             answer = ChatResponse.model_validate_json(response.content).message.content
             details = response.json()
             stats = {k: details.get(k) for k in ('done_reason', 'prompt_eval_count', 'eval_count')}
+            stats.update(num_ctx=payload.get('options', {}).get('num_ctx'), num_predict=payload.get('options', {}).get('num_predict'))
             for k in ('total_duration', 'load_duration', 'prompt_eval_duration', 'eval_duration'):
                 stats[k.replace('_duration', '_s')] = round((details.get(k) or 0) / 1e9, 3)
             if details.get('done_reason') == 'length':

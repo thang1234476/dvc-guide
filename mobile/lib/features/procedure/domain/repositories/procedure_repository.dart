@@ -21,9 +21,9 @@ abstract class ProcedureRepository {
   Future<ThuTucDetail?> getProcedureByMa(String maThuTuc);
 
   /// Lấy danh sách cơ quan tiếp nhận hồ sơ theo thủ tục và địa phương
-  /// Cơ quan thuộc địa phương đó có cấp trùng capThucHien của thủ tục (capThucHien null thì lấy mọi cấp);
-  /// Cơ quan đã kiểm chứng xếp trước.
-  /// Ghi chú: sau này ứng với GET /api/v1/co-quan.
+  /// Cơ quan đã liên kết với đúng thủ tục, có địa chỉ trong địa phương đã chọn
+  /// hoặc địa phương con. Cơ quan đã kiểm chứng xếp trước; không tính khoảng cách.
+  /// API: GET /api/v1/procedures/{id}/receiving-agencies?localityId=...
   Future<List<CoQuan>> getCoQuanTiepNhan({
     required int thuTucId,
     required int diaPhuongId,

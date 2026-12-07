@@ -1,10 +1,10 @@
 # Hỏi đáp đúng trọng tâm và xem chi tiết thủ tục
 
-Cập nhật ngày 30/11/2026. Phạm vi triển khai gồm AI-service, Spring Boot và web admin. Chưa sửa mã nguồn Flutter hoặc thay trọng số model đã train.
+Triển khai ban đầu ngày 30/11/2026 gồm AI-service, Spring Boot và web admin. Ngày 06/12/2026 đã nối Flutter theo [hướng dẫn tích hợp mobile](mobile-ai-integration.md). Không thay trọng số model đã train.
 
 ## 1. Cách dùng trong admin
 
-1. Khởi chạy Ollama có `tthc-v3:q8`, AI-service, backend và admin theo [hướng dẫn cài AI](/home/thawn/worksapce/DVC/docs/huong-dan-cai-model-va-ai-service.md). Backend đọc `.env` khi chạy `mvn spring-boot:run`. Timeout hỏi AI mặc định 900 giây; kiểm tra `AI_SERVICE_TIMEOUT_SECONDS` nếu `.env` cũ vẫn ghi 55.
+1. Khởi chạy Ollama có `tthc-v3:q8`, AI-service, backend và admin theo [hướng dẫn cài AI](../guides/huong-dan-cai-model-va-ai-service.md). Backend đọc `.env` khi chạy `mvn spring-boot:run`. Timeout hỏi AI mặc định 900 giây; kiểm tra `AI_SERVICE_TIMEOUT_SECONDS` nếu `.env` cũ vẫn ghi 55.
 2. Vào **Đồng bộ RAG**, bấm **Đồng bộ tất cả** nếu mới nhận database hoặc dựng lại chỉ mục. Chờ các thủ tục đang áp dụng hiển thị **Đã đồng bộ**. Bản nháp/ngừng áp dụng hiển thị **Đã gỡ khỏi RAG** sau khi xử lý xong.
 3. Vào **Thử trợ lý AI**, nhập câu hỏi. Có thể hỏi toàn danh mục hoặc mở chi tiết một thủ tục đang áp dụng rồi bấm **Hỏi trợ lý về thủ tục này**.
 4. Câu trả lời kèm thẻ mã/tên thủ tục. Bấm **Xem chi tiết** để mở đầy đủ dữ liệu đã lưu ở database: hồ sơ, số bản, lưu ý, trình tự, cách nộp, phí và các nhóm thông tin còn lại.
@@ -53,6 +53,7 @@ Sửa dữ liệu qua admin vẫn lưu database trước và xếp hàng đồng
       "id": 42,
       "code": "1.000894",
       "name": "Thủ tục đăng ký kết hôn",
+      "agencyName": "Tên cơ quan thực hiện từ database",
       "version": 3,
       "detailUrl": "/api/v1/procedures/42"
     }],
@@ -63,14 +64,14 @@ Sửa dữ liệu qua admin vẫn lưu database trước và xếp hàng đồng
 }
 ```
 
-Đây là ví dụ cấu trúc, không phải số đo hay ID cố định. `detailUrl` là đường dẫn tương đối trên backend. `version` trong liên kết là phiên bản chi tiết hiện đang áp dụng. `options` là lựa chọn cần người dùng xác định; `related` là thủ tục tham khảo; chúng dùng cùng cấu trúc liên kết. `forms` gồm `name`, `url`; chỉ giữ URL HTTP/HTTPS có host.
+Đây là ví dụ cấu trúc, không phải số đo hay ID cố định. `detailUrl` là đường dẫn tương đối trên backend. `version` trong liên kết là phiên bản chi tiết hiện đang áp dụng. `options` là lựa chọn cần người dùng xác định; `related` là thủ tục tham khảo; chúng dùng cùng cấu trúc liên kết. `agencyName` (bổ sung ngày 07/12/2026) là cơ quan thực hiện lấy từ `thu_tuc.co_quan_thuc_hien_goc`, có thể null khi dữ liệu chưa có. Backend giữ nguyên tên gốc; mobile/admin hiện cơ quan ở dòng riêng để phân biệt các thủ tục cùng tên. `forms` gồm `name`, `url`; chỉ giữ URL HTTP/HTTPS có host.
 
 API người dùng vẫn dùng Bearer token và các đường dẫn đã có:
 
 | API | Công dụng |
 | --- | --- |
 | `POST /api/v1/conversations` | Tạo hội thoại; có thể chọn `procedureId` |
-| `POST /api/v1/conversations/{id}/messages` | Gửi `{"content":"Cần giấy tờ gì?"}`; lấy `data.reply` |
+| `POST /api/v1/conversations/{id}/messages` | Gửi `{"content":"Cần giấy tờ gì?"}`; có thể thêm `procedureId` để chọn thủ tục trong hội thoại; lấy `data.reply` |
 | `GET /api/v1/conversations/{id}/messages` | Đọc lịch sử, mỗi tin assistant có thêm trường `assistant` như trên |
 | `GET /api/v1/procedures/{id}` | Lấy chi tiết đầy đủ từ database |
 | `POST /api/v1/admin/rag/sync-all` | Xếp hàng đồng bộ toàn danh mục, không chờ lập chỉ mục xong |
@@ -79,6 +80,16 @@ Các trường cũ `content`, `sourceCodes`, `answerStatus` của tin nhắn đ�
 
 ## 4. Kiểm chứng và giới hạn
 
-Kết quả mới của luồng này nằm trong [báo cáo kiểm tra toàn luồng](/home/thawn/worksapce/DVC/docs/assistant-stack-verification-20261130.md). Các phép đo trước khi bổ sung bản tóm tắt nằm riêng trong [đánh giá AI v3 ban đầu](/home/thawn/worksapce/DVC/docs/ai-v3-evaluation-20261130.md).
+Tổng hợp hiện tại nằm trong [mục lục báo cáo kiểm thử](../reports/README.md). Kết quả lịch sử ngày 30/11 của luồng này nằm trong [báo cáo kiểm tra toàn luồng](../archive/2026-11-30/assistant-stack-verification-20261130.md). Các phép đo trước khi bổ sung bản tóm tắt nằm riêng trong [đánh giá AI v3 ban đầu](../archive/2026-11-30/ai-v3-evaluation-20261130.md).
 
-Luồng hiện dùng HTTP chờ kết quả, một tiến trình AI sở hữu chỉ mục; chưa có cơ chế job/polling cho câu hỏi, chưa kiểm thử tải nhiều người. Timeout 900 giây hỗ trợ CPU nhưng không làm giảm thời gian sinh. Không suy ra độ chính xác chung từ vài ca thử; cần tiếp tục bổ sung câu hỏi giữ riêng và đọc đối chiếu nguồn. Mobile cần được nối API, hiển thị lựa chọn/thẻ chi tiết và chỉnh thời gian chờ ở giai đoạn sau.
+Luồng hiện dùng HTTP chờ kết quả, một tiến trình AI sở hữu chỉ mục; chưa có cơ chế job/polling cho câu hỏi, chưa kiểm thử tải nhiều người. Timeout 900 giây hỗ trợ CPU nhưng không làm giảm thời gian sinh. Không suy ra độ chính xác chung từ vài ca thử; cần tiếp tục bổ sung câu hỏi giữ riêng và đọc đối chiếu nguồn. Flutter đã nối API, lựa chọn/thẻ chi tiết và thời gian chờ chat riêng trong đợt tích hợp ngày 06/12/2026; chưa kiểm chứng thao tác trên điện thoại thật.
+
+## Bổ sung tối ưu 06/12/2026
+
+Định tuyến nguồn, cửa sổ ngữ cảnh và thông báo lỗi đã được cập nhật; xem [báo cáo tối ưu](../reports/ai-optimization-20261206.md). Khi trả `need_choice`, người dùng chọn một thủ tục rồi gửi lại câu hỏi với ID database của lựa chọn đó. Sau đợt tối ưu, luồng này cũng đã được nối vào Flutter; chọn thủ tục cập nhật ngữ cảnh trong cùng hội thoại.
+
+## Bổ sung phân biệt cơ quan 07/12/2026
+
+Chỉ bổ sung thông tin hiển thị tại server: AI-service trả mã thủ tục như luồng trước đó; server dùng mã này để tra các bản ghi đang áp dụng trong database, lấy `co_quan_thuc_hien_goc` và bổ sung `agencyName` vào thẻ nguồn, lựa chọn và thủ tục liên quan. Mobile/admin hiển thị cơ quan ở dòng riêng để phân biệt các thủ tục cùng tên. Ví dụ ba mã căn cước `1.116410`, `1.116407`, `1.116405` tương ứng Công an cấp xã, Công an cấp tỉnh và Cục Cảnh sát quản lý hành chính về trật tự xã hội.
+
+Phần định tuyến theo cụm cơ quan mới thử trong AI-service đã được hoàn tác theo yêu cầu. RAG tiếp tục dùng cách xử lý trước đó; không bổ sung yêu cầu model phân tích hoặc sinh tên cơ quan cho phần hiển thị này. Tên và cơ quan hiển thị lấy từ database, không dùng nhãn do AI trả về. Lịch sử cũng được bổ sung cơ quan từ database khi mở lại; thủ tục ngừng áp dụng vẫn bị gỡ liên kết. Không cần sửa tin nhắn cũ hoặc thêm migration.

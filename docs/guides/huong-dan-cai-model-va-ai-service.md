@@ -285,7 +285,7 @@ print('OK: các thư viện AI import được')
 PY
 ```
 
-Môi trường đã đo trên laptop có torch 2.15.0+cpu, transformers 5.23.0, sentence-transformers 6.3.0, faiss-cpu 1.16.0, NumPy 2.5.5 và underthesea 9.5.0. Phiên bản thực cài có thể khác pin cũ ở phần FastAPI; đọc [báo cáo môi trường thực nghiệm](/home/thawn/worksapce/DVC/docs/ai-v3-evaluation-20261130.md).
+Môi trường đã đo trên laptop có torch 2.15.0+cpu, transformers 5.23.0, sentence-transformers 6.3.0, faiss-cpu 1.16.0, NumPy 2.5.5 và underthesea 9.5.0. Phiên bản thực cài có thể khác pin cũ ở phần FastAPI; đọc [báo cáo môi trường thực nghiệm](../archive/2026-11-30/ai-v3-evaluation-20261130.md).
 
 Quy trình cài lại hoàn toàn từ môi trường trống chưa được kiểm chứng trong đợt đo đó. Nếu pip báo không có bản phân phối hoặc xung đột, lưu lỗi và đối chiếu Python/OS/phiên bản gói với người bàn giao; không bỏ pin hàng loạt rồi coi như đã tái tạo đúng môi trường. Cần `pip check` thành công và thử lại API trên máy nhận.
 
@@ -468,7 +468,7 @@ Chỉ khi lệnh này thành công mới dùng `AI_SERVICE_URL=http://localhost:
 
 ### Đồng bộ toàn bộ nguồn trên máy mới
 
-1. Import database và áp dụng đúng schema/migration của nhánh code đang dùng. Tham khảo [hướng dẫn nhập và đồng bộ](/home/thawn/worksapce/DVC/docs/import-rag-sync.md).
+1. Import database và áp dụng đúng schema/migration của nhánh code đang dùng. Tham khảo [hướng dẫn nhập và đồng bộ](../modules/import-rag-sync.md).
 2. Bật Ollama và AI-service trên máy mới.
 3. Bật backend với URL/khóa đúng.
 4. Đăng nhập admin, vào **Đồng bộ RAG**.
@@ -555,4 +555,4 @@ Không trộn tùy tiện phương án này với mục 6: model nhập vào Oll
 - [ ] Backend dùng đúng URL/khóa và đã yêu cầu đồng bộ lại đầy đủ.
 - [ ] Phân biệt kiểm thử API với trạng thái nối chat Flutter thực tế.
 
-Giới hạn chất lượng và số đo trước đó nằm trong [báo cáo đánh giá v3](/home/thawn/worksapce/DVC/docs/ai-v3-evaluation-20261130.md); chi tiết cơ chế nằm trong [tài liệu tích hợp](/home/thawn/worksapce/DVC/docs/ai-v3-integration.md).
+Giới hạn chất lượng và số đo trước đó nằm trong [báo cáo đánh giá v3](../archive/2026-11-30/ai-v3-evaluation-20261130.md); chi tiết cơ chế nằm trong [tài liệu tích hợp](../technical/ai-v3-integration.md).

@@ -6,6 +6,7 @@ import com.dvcguide.server.common.response.PageResponse;
 import com.dvcguide.server.procedure.dto.ProcedureDetail;
 import com.dvcguide.server.procedure.dto.ProcedureSummary;
 import com.dvcguide.server.procedure.service.ProcedureService;
+import com.dvcguide.server.procedure.service.ReceivingAgencyLookupService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProcedureController {
     private final ProcedureService procedures;
+    private final ReceivingAgencyLookupService receivingAgencies;
 
     @GetMapping
     public ApiResponse<PageResponse<ProcedureSummary>> search(
@@ -42,5 +44,11 @@ public class ProcedureController {
     public ApiResponse<List<ProcedureDetail.Agency>> agencies(@PathVariable int id,
                                                               @RequestParam(required = false) Integer localityId) {
         return ApiResponse.success(procedures.agencies(id, localityId));
+    }
+
+    @GetMapping("/{id}/receiving-agencies")
+    public ApiResponse<ReceivingAgencyLookupService.Result> receivingAgencies(@PathVariable int id,
+            @RequestParam int localityId) {
+        return ApiResponse.success(receivingAgencies.find(id, localityId));
     }
 }

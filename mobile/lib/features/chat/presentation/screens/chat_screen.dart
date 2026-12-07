@@ -9,17 +9,13 @@ import 'package:dvc_guide_mobile/shared/widgets/app_background.dart';
 import 'package:dvc_guide_mobile/shared/widgets/app_header.dart';
 import '../viewmodels/chat_viewmodel.dart';
 import '../widgets/chat_message_item.dart';
-import '../widgets/typing_indicator.dart';
+import '../widgets/chat_wait_notice.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final Object? extra;
   final String? initialMaThuTuc;
 
-  const ChatScreen({
-    super.key,
-    this.extra,
-    this.initialMaThuTuc,
-  });
+  const ChatScreen({super.key, this.extra, this.initialMaThuTuc});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -78,7 +74,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   String? get _resolvedInitialQuestion {
     if (widget.extra is Map<String, dynamic>) {
-      return (widget.extra as Map<String, dynamic>)['initialQuestion'] as String?;
+      return (widget.extra as Map<String, dynamic>)['initialQuestion']
+          as String?;
     }
     return null;
   }
@@ -111,7 +108,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         thanhPhanHoSoId: _resolvedThanhPhanHoSoId,
         truongHopId: _resolvedTruongHopId,
       );
-    } else if (widget.extra is String || (_resolvedMaThuTuc != null && _resolvedTenGiayTo == null)) {
+    } else if (widget.extra is String ||
+        (_resolvedMaThuTuc != null && _resolvedTenGiayTo == null)) {
       notifier.setContextGiayTo(null);
     }
     if (_resolvedInitialQuestion != null) {
@@ -130,9 +128,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final state = ref.read(provider);
       final notifier = ref.read(provider.notifier);
 
-      final hasUserMessages =
-          state.messages.any((m) => m.vaiTro == VaiTroTinNhan.user);
-      final hasNewContext = (_resolvedTenGiayTo != null &&
+      final hasUserMessages = state.messages.any(
+        (m) => m.vaiTro == VaiTroTinNhan.user,
+      );
+      final hasNewContext =
+          (_resolvedTenGiayTo != null &&
               _resolvedTenGiayTo != state.tenGiayToContext) ||
           (_resolvedMaThuTuc != null &&
               _resolvedMaThuTuc != state.maThuTucContext);
@@ -187,7 +187,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
-  void _showNewConversationDialog(BuildContext context, ChatViewModel notifier) {
+  void _showNewConversationDialog(
+    BuildContext context,
+    ChatViewModel notifier,
+  ) {
     showDialog(
       context: context,
       builder: (context) {
@@ -227,7 +230,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     });
 
-    final hasUserMessages = state.messages.any((m) => m.vaiTro == VaiTroTinNhan.user);
+    final hasUserMessages = state.messages.any(
+      (m) => m.vaiTro == VaiTroTinNhan.user,
+    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -238,18 +243,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             key: const ValueKey('chat_history_button'),
             icon: const Icon(Icons.history_rounded),
             tooltip: AppStrings.chatHistoryTitle,
-            onPressed: () => context.push(AppRoutes.chatHistory),
+            onPressed: state.isTyping
+                ? null
+                : () => context.push(AppRoutes.chatHistory),
           ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: AppStrings.newConversation,
-            onPressed: () {
-              if (hasUserMessages) {
-                _showNewConversationDialog(context, notifier);
-              } else {
-                notifier.clearConversation();
-              }
-            },
+            onPressed: state.isTyping
+                ? null
+                : () {
+                    if (hasUserMessages) {
+                      _showNewConversationDialog(context, notifier);
+                    } else {
+                      notifier.clearConversation();
+                    }
+                  },
           ),
         ],
       ),
@@ -262,11 +271,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               if (state.maThuTucContext != null)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.infoBannerBackground,
                     border: Border(
-                      bottom: BorderSide(color: AppColors.goldBorder.withAlpha(100)),
+                      bottom: BorderSide(
+                        color: AppColors.goldBorder.withAlpha(100),
+                      ),
                     ),
                   ),
                   child: Row(
@@ -276,123 +290,140 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         size: 18,
                         color: AppColors.goldText,
                       ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${AppStrings.contextAskingAbout} ${state.contextProcedureName ?? state.maThuTucContext}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSecondaryContainer,
-                          fontWeight: FontWeight.w600,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '${AppStrings.contextAskingAbout} ${state.contextProcedureName ?? state.maThuTucContext}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    IconButton(
-                      tooltip: AppStrings.clearProcedureContext,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => notifier.setContextProcedure(null),
-                    ),
-                  ],
+                      IconButton(
+                        tooltip: AppStrings.clearProcedureContext,
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: state.isTyping
+                            ? null
+                            : () => notifier.setContextProcedure(null),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-            // Active Context Paper Chip (if present)
-            if (state.tenGiayToContext != null)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: theme.colorScheme.tertiaryContainer.withAlpha(120),
-                child: Row(
+              // Active Context Paper Chip (if present)
+              if (state.tenGiayToContext != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  color: theme.colorScheme.tertiaryContainer.withAlpha(120),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.article_outlined,
+                        size: 18,
+                        color: theme.colorScheme.tertiary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '${AppStrings.contextAskingAboutPaper} ${state.tenGiayToContext}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onTertiaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: AppStrings.clearPaperContext,
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: state.isTyping
+                            ? null
+                            : () => notifier.setContextGiayTo(null),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Messages List Area
+              Expanded(
+                child: ListView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.only(top: 8, bottom: 12),
                   children: [
-                    Icon(
-                      Icons.article_outlined,
-                      size: 18,
-                      color: theme.colorScheme.tertiary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${AppStrings.contextAskingAboutPaper} ${state.tenGiayToContext}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onTertiaryContainer,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: AppStrings.clearPaperContext,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => notifier.setContextGiayTo(null),
-                    ),
-                  ],
-                ),
-              ),
+                    // Messages
+                    ...state.messages.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final message = entry.value;
 
-            // Messages List Area
-            Expanded(
-              child: ListView(
-                controller: _scrollController,
-                padding: const EdgeInsets.only(top: 8, bottom: 12),
-                children: [
-                  // Messages
-                  ...state.messages.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final message = entry.value;
-
-                    // Find last user question before this assistant message
-                    String? lastUserQuestion;
-                    if (message.vaiTro == VaiTroTinNhan.assistant) {
-                      for (int i = index - 1; i >= 0; i--) {
-                        if (state.messages[i].vaiTro == VaiTroTinNhan.user) {
-                          lastUserQuestion = state.messages[i].noiDung;
-                          break;
+                      // Find last user question before this assistant message
+                      String? lastUserQuestion;
+                      if (message.vaiTro == VaiTroTinNhan.assistant) {
+                        for (int i = index - 1; i >= 0; i--) {
+                          if (state.messages[i].vaiTro == VaiTroTinNhan.user) {
+                            lastUserQuestion = state.messages[i].noiDung;
+                            break;
+                          }
                         }
                       }
-                    }
 
-                    return ChatMessageItem(
-                      message: message,
-                      feedbackValue: state.feedbacks[message.id],
-                      onToggleFeedback: (isHelpful, {note}) =>
-                          notifier.toggleFeedback(message.id, isHelpful, note: note),
-                      lastUserQuestion: lastUserQuestion,
-                    );
-                  }),
+                      return ChatMessageItem(
+                        message: message,
+                        feedbackValue: state.feedbacks[message.id],
+                        onToggleFeedback: (isHelpful, {note}) => notifier
+                            .toggleFeedback(message.id, isHelpful, note: note),
+                        lastUserQuestion: lastUserQuestion,
+                        isSending: state.isTyping,
+                        onSelectProcedure: (choice) =>
+                            notifier.selectProcedure(message.id, choice),
+                      );
+                    }),
 
-                  // Typing Indicator when AI is thinking
-                  if (state.isTyping)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TypingIndicator(),
+                    // Typing Indicator when AI is thinking
+                    if (state.isTyping)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ChatWaitNotice(),
+                        ),
                       ),
-                    ),
 
-                  // Suggested Questions when no user message yet
-                  if (!hasUserMessages && !state.isTyping)
-                    _buildSuggestedQuestions(context, notifier, state.maThuTucContext),
+                    // Suggested Questions when no user message yet
+                    if (!hasUserMessages && !state.isTyping)
+                      _buildSuggestedQuestions(
+                        context,
+                        notifier,
+                        state.maThuTucContext,
+                      ),
 
-                  // Send Error Banner with Retry button
-                  if (state.error != null)
-                    _buildErrorBanner(context, state.error!, notifier),
-                ],
+                    // Send Error Banner with Retry button
+                    if (state.error != null)
+                      _buildErrorBanner(context, state.error!, notifier),
+                  ],
+                ),
               ),
-            ),
 
-            // Input Bar
-            _buildInputBar(context, state, notifier),
-          ],
+              // Input Bar
+              _buildInputBar(context, state, notifier),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildSuggestedQuestions(
     BuildContext context,
@@ -443,7 +474,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             runSpacing: 6,
             children: questions.map((q) {
               return ActionChip(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 label: Text(
@@ -503,9 +537,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           const SizedBox(width: 8),
           FilledButton.tonal(
             onPressed: notifier.retryLastFailed,
-            style: FilledButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-            ),
+            style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
             child: const Text(AppStrings.retry),
           ),
         ],
@@ -519,7 +551,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ChatViewModel notifier,
   ) {
     final theme = Theme.of(context);
-    final canSend = _textController.text.trim().isNotEmpty && !state.isTyping;
+    final canSend =
+        _textController.text.trim().isNotEmpty &&
+        !state.isTyping &&
+        !state.isLoading;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -538,6 +573,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               focusNode: _focusNode,
               minLines: 1,
               maxLines: 4,
+              maxLength: 2000,
               textInputAction: TextInputAction.send,
               onChanged: (_) => setState(() {}),
               onSubmitted: (value) {
@@ -550,6 +586,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               },
               decoration: InputDecoration(
                 hintText: AppStrings.chatInputHint,
+                counterText: '',
                 filled: true,
                 fillColor: theme.colorScheme.surfaceContainerLow,
                 contentPadding: const EdgeInsets.symmetric(
@@ -575,9 +612,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     notifier.sendMessage(text);
                   }
                 : null,
-            style: IconButton.styleFrom(
-              minimumSize: const Size(40, 40),
-            ),
+            style: IconButton.styleFrom(minimumSize: const Size(40, 40)),
           ),
         ],
       ),

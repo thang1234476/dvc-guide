@@ -159,8 +159,8 @@ def is_overview(question):
 
 def dossier_overview(question, proc):
     q = _question(question, proc)
-    broad = re.search(r'\b(?:thanh phan ho so|ho so (?:gom|can|bao gom)|giay to gi|nhung giay to|chuan bi.*(?:giay to|ho so))\b', q)
-    if not broad or re.search(r'\b(?:le phi|thoi han|tuy than|nhan lai|nhan ket qua)\b', q):
+    broad = re.search(r'\b(?:thanh phan ho so|ho so (?:gom|can|bao gom)|giay to gi|nhung giay to|chuan bi.*(?:giay to|ho so)|can (?:nhung |cac )?gi)\b', q)
+    if not broad or re.search(r'\b(?:le phi|phi|thoi han|thoi gian|dieu kien|ket qua|tuy than|nhan lai|nhan ket qua)\b', q):
         return None
     groups = {}
     for item in proc.get('ho_so') or []:
@@ -205,6 +205,13 @@ def source_answer(question, proc, core):
         if laws:
             return _cite('Căn cứ pháp lý được liệt kê trong dữ liệu nguồn (chưa xác minh hiệu lực hiện tại):\n'
                          + '\n'.join('- ' + law for law in laws), proc, 'source_legal')
+
+    # A generic request for requirements is a source listing, not a personal
+    # eligibility judgement. Preserve the complete field, including exceptions.
+    if re.fullmatch(r'(?:cac |nhung )?(?:yeu cau(?: va)? )?dieu kien(?: (?:la gi|nhu the nao|gom nhung gi))?[ ?.]*', q):
+        conditions = (proc.get('yeu_cau_dieu_kien') or '').strip()
+        if conditions:
+            return _cite('Yêu cầu, điều kiện theo dữ liệu nguồn:\n' + conditions, proc, 'source_conditions')
 
     if _receipt_question(q) and not _other_topic(q):
         lines = [line for line in _paragraphs(proc)
@@ -341,4 +348,10 @@ def question_view(question, proc):
             view=deepcopy(proc);view['trinh_tu']=paragraphs;view['ho_so']=[]
             view['cach_thuc']=[deepcopy(item) for item in proc.get('cach_thuc') or [] if item.get('hinh_thuc')=='truc_tuyen']
             trace={'phase':'online_submission'}
+    elif re.fullmatch(r'(?:cac |nhung )?(?:yeu cau(?: va)? )?dieu kien(?: (?:la gi|nhu the nao|gom nhung gi))?[ ?.]*', q) and proc.get('yeu_cau_dieu_kien'):
+        view=deepcopy(proc);view['ho_so']=[];view['trinh_tu']=[];view['cach_thuc']=[]
+        trace={'phase':'conditions'}
+    elif re.search(r'\bket qua\b', q) and not re.search(r'\b(?:ho so|giay to|phi|thoi han|quy trinh|trinh tu|dieu kien|nhan ket qua)\b', q) and proc.get('ket_qua'):
+        view=deepcopy(proc);view['ho_so']=[];view['trinh_tu']=[];view['cach_thuc']=[];view['yeu_cau_dieu_kien']=''
+        trace={'phase':'result'}
     return view,trace

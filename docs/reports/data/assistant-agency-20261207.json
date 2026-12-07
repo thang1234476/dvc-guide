@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-07",
+  "change": "Server enriches AI-returned procedure codes with implementing agencies from database; Flutter and admin display them",
+  "api_addition": {
+    "field": "assistant.{procedures,options,related}[].agencyName",
+    "source": "thu_tuc.co_quan_thuc_hien_goc",
+    "nullable": true,
+    "database_migration_required": false,
+    "old_messages_supported": true
+  },
+  "source_data_sha256": "46405fb015c713e583cebffab9a34b264f54c23ff2886b1687ba27c51a48ef44",
+  "example_agencies": {
+    "1.116410": "Công an cấp Xã",
+    "1.116407": "Công an cấp Tỉnh",
+    "1.116405": "Cục Cảnh sát quản lý hành chính về trật tự xã hội"
+  },
+  "validation": {
+    "ai_service": {
+      "passed": 70,
+      "failed": 0,
+      "log": "/tmp/dvc-server-agency-ai-tests.log",
+      "generation": "test Ollama stubs; no model inference benchmark"
+    },
+    "backend": {
+      "passed": 69,
+      "failed": 0,
+      "log": "/tmp/dvc-agency-backend-full.log",
+      "database": "temporary H2",
+      "run_context": "Passed before AI agency routing revert; server/UI implementation retained"
+    },
+    "flutter_chat": {
+      "passed": 26,
+      "failed": 0,
+      "log": "/tmp/dvc-agency-flutter-tests.log",
+      "viewport": "390x844 widget test verifies all three same-name choices and selected IDs",
+      "run_context": "Passed before AI agency routing revert; server/UI implementation retained"
+    },
+    "flutter_analysis": {
+      "issues": 0,
+      "log": "/tmp/dvc-agency-flutter-analyze.log",
+      "run_context": "Passed before AI agency routing revert; server/UI implementation retained"
+    },
+    "admin_build": {
+      "passed": true,
+      "log": "/tmp/dvc-agency-admin-build.log",
+      "run_context": "Passed before AI agency routing revert; server/UI implementation retained"
+    },
+    "android_debug_build": {
+      "passed": true,
+      "log": "/tmp/dvc-agency-apk.log",
+      "physical_device_tested": false,
+      "run_context": "Passed before AI agency routing revert; server/UI implementation retained"
+    },
+    "backend_current": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "/tmp/dvc-server-agency-backend-tests.log",
+      "database": "temporary H2",
+      "verified": "Wrong agency labels from AI are ignored; server reads agency by procedure code from database, refreshes historical links and excludes retired procedures"
+    }
+  },
+  "ai_routing": {
+    "new_agency_classifier": false,
+    "behavior": "Restored behavior before the 2026-12-07 agency routing change; earlier AI optimizations preserved",
+    "removed_new_routing_test_cases": 18
+  }
+}

@@ -58,6 +58,8 @@ springdoc:
 
 # Integration
 integration:
+  agency-lookup:
+    provider: ${AGENCY_LOOKUP_PROVIDER:database}
   ai-service:
     base-url: ${AI_SERVICE_URL:http://localhost:8000}
     timeout-seconds: ${AI_SERVICE_TIMEOUT_SECONDS:900}
@@ -71,4 +73,4 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   mail:
     from: ${MAIL_FROM:}
- 
+

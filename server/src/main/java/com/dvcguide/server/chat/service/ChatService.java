@@ -11,8 +11,13 @@ public class ChatService {
     private final AssistantQueryService assistant;
 
     public Exchange send(String userId, String id, String content) {
+        return send(userId, id, content, null);
+    }
+
+    public Exchange send(String userId, String id, String content, Integer procedureId) {
         var snapshot = conversations.snapshot(userId, id);
-        var answer = assistant.ask(snapshot.procedureId(), content, snapshot.history());
-        return conversations.append(userId, id, snapshot, content.strip(), answer);
+        conversations.validateSelection(procedureId);
+        var answer = assistant.ask(procedureId == null ? snapshot.procedureId() : procedureId, content, snapshot.history());
+        return conversations.append(userId, id, snapshot, content.strip(), answer, procedureId);
     }
 }

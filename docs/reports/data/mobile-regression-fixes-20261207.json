@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-07",
+  "scope": "Fix mobile failures from project audit; receiving-address logic excluded",
+  "baseline": {
+    "passed": 125,
+    "failed": 18,
+    "skipped": 1,
+    "report": "docs/reports/data/project-audit-20261207.json"
+  },
+  "changes": [
+    {
+      "file": "mobile/lib/shared/widgets/section_card.dart",
+      "purpose": "Paint card background and border using Material, preserving clip and shadow so nested ListTile ink is visible without Flutter assertions."
+    },
+    {
+      "file": "mobile/test/home_navigation_test.dart",
+      "purpose": "Inject deterministic procedure fixtures and authenticated test state; exercise real restored sessions for app navigation tests."
+    },
+    {
+      "file": "mobile/test/splash_onboarding_test.dart",
+      "purpose": "Match mandatory-login behavior; verify old gate preferences do not bypass auth, protected routes redirect, and login/session restore/logout work."
+    },
+    {
+      "file": "mobile/lib/features/home/presentation/screens/home_web_screen.dart",
+      "purpose": "Resolve null-aware collection style suggestion."
+    },
+    {
+      "file": "mobile/lib/shared/widgets/web_app_bar.dart",
+      "purpose": "Resolve null-aware collection style suggestion."
+    }
+  ],
+  "validation": {
+    "targeted_tests": {
+      "passed": 64,
+      "failed": 0,
+      "log": "/tmp/dvc-mobile-fixes-targeted.log"
+    },
+    "full_mobile_tests": {
+      "passed": 144,
+      "failed": 0,
+      "skipped": 1,
+      "log": "/tmp/dvc-mobile-fixes-full.jsonl",
+      "skip_reason": "Opt-in real HTTP chat test requires isolated H2 backend fixtures and DVC_CHAT_SMOKE_URL; previously passed during audit, not rerun for this UI/test-only change."
+    },
+    "flutter_analyze": {
+      "issues": 0,
+      "log": "/tmp/dvc-mobile-fixes-analyze.log"
+    },
+    "android_release": {
+      "passed": true,
+      "artifact": "/home/thawn/worksapce/DVC/mobile/build/app/outputs/flutter-apk/app-release.apk",
+      "api_url": "http://192.168.1.30:8080",
+      "log": "/tmp/dvc-mobile-fixes-release.log"
+    },
+    "git_diff_check": "passed"
+  },
+  "receiving_address_logic_modified": false,
+  "backend_or_ai_source_modified_in_this_fix": false,
+  "limitations": [
+    "Physical Android handset was not tested.",
+    "Receiving-address gaps from original audit remain outside this fix."
+  ]
+}

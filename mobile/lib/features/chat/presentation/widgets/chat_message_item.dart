@@ -10,6 +10,8 @@ import 'package:dvc_guide_mobile/features/chat/data/models/chat_models.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/models/procedure_models.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/procedure_repository_provider.dart';
 import 'package:dvc_guide_mobile/shared/enums/procedure_enums.dart';
+import '../../data/models/assistant_metadata.dart';
+import 'assistant_details.dart';
 
 /// Single unified mapper and renderer for all chat message types and answer states.
 class ChatMessageItem extends ConsumerWidget {
@@ -17,6 +19,8 @@ class ChatMessageItem extends ConsumerWidget {
   final bool? feedbackValue; // true: helpful, false: unhelpful, null: not set
   final Function(bool isHelpful, {String? note}) onToggleFeedback;
   final String? lastUserQuestion;
+  final ValueChanged<AssistantProcedure>? onSelectProcedure;
+  final bool isSending;
 
   const ChatMessageItem({
     super.key,
@@ -24,6 +28,8 @@ class ChatMessageItem extends ConsumerWidget {
     required this.feedbackValue,
     required this.onToggleFeedback,
     this.lastUserQuestion,
+    this.onSelectProcedure,
+    this.isSending = false,
   });
 
   void _showDebugInfo(BuildContext context) {
@@ -45,7 +51,10 @@ class ChatMessageItem extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.bug_report_outlined, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.bug_report_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'AI Debug Metadata (kDebugMode only)',
@@ -56,11 +65,26 @@ class ChatMessageItem extends ConsumerWidget {
                   ],
                 ),
                 const Divider(height: 20),
-                _debugRow(AppStrings.debugDiemTop1, '${message.diemTop1 ?? "null"}'),
-                _debugRow(AppStrings.debugDoTreMs, '${message.doTreMs ?? "null"} ms'),
-                _debugRow(AppStrings.debugModelPhienBan, message.modelPhienBan ?? 'null'),
-                _debugRow(AppStrings.debugTrangThai, '${message.trangThaiTraLoi?.name}'),
-                _debugRow(AppStrings.debugNguonTrichDan, '${message.nguonTrichDan}'),
+                _debugRow(
+                  AppStrings.debugDiemTop1,
+                  '${message.diemTop1 ?? "null"}',
+                ),
+                _debugRow(
+                  AppStrings.debugDoTreMs,
+                  '${message.doTreMs ?? "null"} ms',
+                ),
+                _debugRow(
+                  AppStrings.debugModelPhienBan,
+                  message.modelPhienBan ?? 'null',
+                ),
+                _debugRow(
+                  AppStrings.debugTrangThai,
+                  '${message.trangThaiTraLoi?.name}',
+                ),
+                _debugRow(
+                  AppStrings.debugNguonTrichDan,
+                  '${message.nguonTrichDan}',
+                ),
               ],
             ),
           ),
@@ -129,11 +153,12 @@ class ChatMessageItem extends ConsumerWidget {
                   onPressed: () {
                     final note = textController.text.trim();
                     Navigator.pop(context);
-                    onToggleFeedback(false, note: note.isNotEmpty ? note : null);
+                    onToggleFeedback(
+                      false,
+                      note: note.isNotEmpty ? note : null,
+                    );
                   },
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                  ),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                   child: const Text(AppStrings.feedbackSubmit),
                 ),
               ),
@@ -188,6 +213,9 @@ class ChatMessageItem extends ConsumerWidget {
 
   /// Single centralized mapper for all AI response states
   Widget _mapAssistantAnswerByState(BuildContext context, WidgetRef ref) {
+    if (message.assistant != null) {
+      return _buildStandardBubble(context, ref, showModelDisclaimer: false);
+    }
     final state = message.trangThaiTraLoi ?? TrangThaiTraLoi.answered;
 
     switch (state) {
@@ -252,9 +280,11 @@ class ChatMessageItem extends ConsumerWidget {
             FilledButton.tonalIcon(
               onPressed: () {
                 final query = lastUserQuestion ?? '';
-                context.go(query.isNotEmpty
-                    ? '${AppRoutes.home}?q=${Uri.encodeComponent(query)}'
-                    : AppRoutes.home);
+                context.go(
+                  query.isNotEmpty
+                      ? '${AppRoutes.home}?q=${Uri.encodeComponent(query)}'
+                      : AppRoutes.home,
+                );
               },
               icon: const Icon(Icons.search_rounded, size: 18),
               label: const Text(AppStrings.searchInProceduresAction),
@@ -292,11 +322,7 @@ class ChatMessageItem extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.shield_outlined,
-                  size: 20,
-                  color: AppColors.error,
-                ),
+                Icon(Icons.shield_outlined, size: 20, color: AppColors.error),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -366,15 +392,24 @@ class ChatMessageItem extends ConsumerWidget {
               if (showModelDisclaimer) ...[
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.infoBannerBackground,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.goldBorder.withAlpha(120)),
+                    border: Border.all(
+                      color: AppColors.goldBorder.withAlpha(120),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.goldText),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        size: 14,
+                        color: AppColors.goldText,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -391,7 +426,17 @@ class ChatMessageItem extends ConsumerWidget {
               ],
 
               // Citations list (from nguonTrichDan)
-              if (message.nguonTrichDan.isNotEmpty) ...[
+              if (message.assistant != null)
+                AssistantDetails(
+                  data: message.assistant!,
+                  onSelect: onSelectProcedure,
+                  busy: isSending,
+                  sourceUnavailable:
+                      message.nguonTrichDan.isNotEmpty &&
+                      message.assistant!.procedures.isEmpty,
+                ),
+              if (message.assistant == null &&
+                  message.nguonTrichDan.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 const Divider(height: 1),
                 const SizedBox(height: 6),
@@ -411,12 +456,20 @@ class ChatMessageItem extends ConsumerWidget {
                   }).toList(),
                 ),
                 const SizedBox(height: 8),
-                _buildViewFullAndFormButtons(context, ref, message.nguonTrichDan.first),
+                _buildViewFullAndFormButtons(
+                  context,
+                  ref,
+                  message.nguonTrichDan.first,
+                ),
               ],
 
               // Helpful Feedback buttons
               const SizedBox(height: 6),
-              _buildFeedbackButtons(context),
+              if (message.assistant == null ||
+                  message.assistant!.state == 'answered' ||
+                  (message.assistant!.state == null &&
+                      message.trangThaiTraLoi == TrangThaiTraLoi.answered))
+                _buildFeedbackButtons(context),
             ],
           ),
         ),
@@ -450,7 +503,9 @@ class ChatMessageItem extends ConsumerWidget {
               color: feedbackValue == true
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurface,
-              fontWeight: feedbackValue == true ? FontWeight.bold : FontWeight.normal,
+              fontWeight: feedbackValue == true
+                  ? FontWeight.bold
+                  : FontWeight.normal,
             ),
           ),
           style: OutlinedButton.styleFrom(
@@ -491,7 +546,9 @@ class ChatMessageItem extends ConsumerWidget {
               color: feedbackValue == false
                   ? theme.colorScheme.error
                   : theme.colorScheme.onSurface,
-              fontWeight: feedbackValue == false ? FontWeight.bold : FontWeight.normal,
+              fontWeight: feedbackValue == false
+                  ? FontWeight.bold
+                  : FontWeight.normal,
             ),
           ),
           style: OutlinedButton.styleFrom(
@@ -561,7 +618,9 @@ class ChatMessageItem extends ConsumerWidget {
               children: [
                 FilledButton.tonalIcon(
                   onPressed: (!isLoading && procedure != null)
-                      ? () => context.push(AppRoutes.procedureDetailPath(procedure.id))
+                      ? () => context.push(
+                          AppRoutes.procedureDetailPath(procedure.id),
+                        )
                       : null,
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
                   label: const Text(
@@ -570,7 +629,10 @@ class ChatMessageItem extends ConsumerWidget {
                   ),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 42),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                   ),
                 ),
                 if (realFormUrl != null)
@@ -611,7 +673,11 @@ class ChatMessageItem extends ConsumerWidget {
     );
   }
 
-  Widget _buildCitationChip(BuildContext context, WidgetRef ref, String maThuTuc) {
+  Widget _buildCitationChip(
+    BuildContext context,
+    WidgetRef ref,
+    String maThuTuc,
+  ) {
     final theme = Theme.of(context);
     final repo = ref.read(procedureRepositoryProvider);
 
@@ -644,7 +710,11 @@ class ChatMessageItem extends ConsumerWidget {
         }
 
         return ActionChip(
-          avatar: Icon(Icons.description_outlined, size: 14, color: theme.colorScheme.primary),
+          avatar: Icon(
+            Icons.description_outlined,
+            size: 14,
+            color: theme.colorScheme.primary,
+          ),
           label: Text(
             procedure.ten,
             maxLines: 1,
