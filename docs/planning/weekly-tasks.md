@@ -2,6 +2,8 @@
 
 Chọn một module của mình, làm phần **Cần làm** rồi thử phần **Xong khi**. Số ngày tính theo ngày làm việc, từ thứ Hai đến thứ Sáu. Các ngày trong tài liệu thuộc năm **2026**, chốt lúc **18:00 giờ Việt Nam**.
 
+> Các ô bên dưới là kế hoạch gốc; chưa được tự đánh dấu hoàn tất theo kết quả test. Lịch chốt đã được gộp vào [roadmap](roadmap.md#hạn-chốt-và-bài-thử).
+
 ## Nền dự án
 
 - [ ] **01 · Database và dữ liệu mẫu** · Thành viên 1 · **2 ngày, 18–19/11**
@@ -66,4 +68,4 @@ Chọn một module của mình, làm phần **Cần làm** rồi thử phần *
   - **Cần làm.** Trước 16/12, Thành viên 2 tải đúng commit vào thư mục mới để nạp database, chạy và thử lại bản APK. Hai người sửa lỗi ảnh hưởng demo. Ngày 17/12, Thành viên 1 đưa bản đã duyệt lên nhánh bàn giao và gửi mã commit cùng cách lấy APK.
   - **Xong khi** người còn lại lấy được đúng commit trên remote, làm theo tài liệu và chạy được bản demo.
 
-[Lịch theo ngày](deadlines.md) · [Roadmap theo tuần](roadmap.md) · [Lệnh cài và chạy từng phần](development-guide.md)
+[Lịch theo ngày](roadmap.md#hạn-chốt-và-bài-thử) · [Roadmap theo tuần](roadmap.md) · [Lệnh cài và chạy từng phần](../guides/development-guide.md)

@@ -52,7 +52,9 @@ public class AssistantPresentation {
         if (codes == null || codes.isEmpty()) return List.of();
         var rows = procedures.findByMaThuTucInAndTrangThai(codes, ProcedureStatus.dang_dung);
         return codes.stream().distinct().flatMap(code -> rows.stream().filter(p -> p.getMaThuTuc().equals(code))
-                .map(p -> new ProcedureLink(p.getId(), code, p.getTen(), p.getPhienBan(), "/api/v1/procedures/" + p.getId()))).toList();
+                .map(p -> new ProcedureLink(p.getId(), code, p.getTen(), p.getPhienBan(), "/api/v1/procedures/" + p.getId(),
+                        p.getCoQuanThucHienGoc() == null || p.getCoQuanThucHienGoc().isBlank()
+                                ? null : p.getCoQuanThucHienGoc().strip()))).toList();
     }
 
     private List<String> codes(List<AiServiceClient.Reference> references) {

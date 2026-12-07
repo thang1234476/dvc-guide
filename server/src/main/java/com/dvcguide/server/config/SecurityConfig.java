@@ -154,7 +154,8 @@ public class SecurityConfig {
                                                 .permitAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/procedures",
                                                                 "/api/v1/procedures/*",
-                                                                "/api/v1/procedures/*/agencies", "/api/v1/catalog/**")
+                                                                "/api/v1/procedures/*/agencies", "/api/v1/procedures/*/receiving-agencies",
+                                                                "/api/v1/catalog/**")
                                                 .permitAll()
                                                 .requestMatchers("/api/v1/auth/logout", "/api/v1/users/me",
                                                                 "/api/v1/users/me/**",

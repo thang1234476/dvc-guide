@@ -1,5 +1,7 @@
 # Kiểm tra luồng AI-service, backend và admin — 30/11/2026
 
+> Báo cáo lịch sử tại ngày 30/11/2026. Giữ nguyên số liệu theo phiên bản lúc đo; không dùng làm kết luận cho mã nguồn hiện tại. Xem [kết quả kiểm thử mới hơn](../../reports/README.md).
+
 Đợt kiểm tra này xác minh luồng trả lời đúng phần được hỏi, kèm mã/ID thủ tục và mở chi tiết từ database. Chưa thay đổi hoặc kiểm tra tích hợp mobile. Các số đo trong báo cáo AI v3 ban đầu được giữ riêng vì xảy ra trước khi bổ sung nhánh tóm tắt hồ sơ.
 
 ## Môi trường và dữ liệu
@@ -36,7 +38,7 @@ Các kiểm thử backend bao gồm phiên bản nguồn đã cũ khi hỏi có/
 11. Ngừng áp dụng, xác nhận RAG gỡ nguồn, API chi tiết công khai trả 404 và hỏi tiếp không trả câu trả lời từ nguồn cũ.
 12. Đọc lại hội thoại cũ: giữ văn bản lịch sử, không còn thẻ mở chi tiết đã ngừng.
 
-16 điểm trong file JSON chia riêng các bước lưu/đồng bộ/đọc ở một số mục trên. [Kết quả và nội dung phản hồi](/home/thawn/worksapce/DVC/docs/evaluations/assistant-stack-20261130.json) đã loại thông tin đăng nhập và token.
+16 điểm trong file JSON chia riêng các bước lưu/đồng bộ/đọc ở một số mục trên. [Kết quả và nội dung phản hồi](data/assistant-stack-20261130.json) đã loại thông tin đăng nhập và token.
 
 ## Thời gian quan sát
 
@@ -56,4 +58,4 @@ Luồng này đủ để bạn thử hỏi đáp, đối chiếu chi tiết và 
 
 Không thay trọng số GGUF hay tài sản runtime xuất cùng model. Không sửa mobile. Mobile cần nối API thật, hiển thị thẻ chi tiết/lựa chọn và xử lý thời gian chờ trong đợt tiếp theo. Các tiến trình thử nghiệm được dừng sau kiểm tra; Ollama có sẵn của người dùng được giữ nguyên.
 
-Cách sử dụng và hợp đồng API: [Hỏi đáp và xem chi tiết](/home/thawn/worksapce/DVC/docs/assistant-answer-details.md).
+Cách sử dụng và hợp đồng API: [Hỏi đáp và xem chi tiết](../../modules/assistant-answer-details.md).

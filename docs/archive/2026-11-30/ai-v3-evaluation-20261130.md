@@ -1,5 +1,7 @@
 # Kết quả tích hợp và đánh giá AI-service v3 ngày 30/11/2026
 
+> Báo cáo lịch sử tại ngày 30/11/2026. Giữ nguyên số liệu theo phiên bản lúc đo; không dùng làm kết luận cho mã nguồn hiện tại. Xem [kết quả kiểm thử mới hơn](../../reports/README.md).
+
 ## Kết luận
 
 Đã ghép model `tthc-v3:q8` với runtime `tthc-v3.2` vào API/RAG hiện có. API dùng đúng dữ liệu nguồn trong các ca hồi quy đã đối chiếu, giữ được đồng bộ theo phiên bản và phân biệt đáp án chưa hoàn chỉnh với thiếu thông tin. **Chưa đáp ứng toàn bộ yêu cầu để demo ứng dụng một cách trơn tru:** câu hỏi toàn bộ giấy tờ vẫn bị cắt, bản model tóm tắt quy trình còn bỏ nhánh, và nhiều câu vượt timeout backend/mobile.
@@ -141,9 +143,9 @@ Các instance đánh giá 8011/8012 đã được dừng sau khi đo; Ollama có
 
 ## Tài liệu và bằng chứng
 
-- [Kết quả HTTP đầy đủ, prompt, đáp án gốc, đáp án cuối và số đo](/home/thawn/worksapce/DVC/docs/evaluations/ai-v3-20261130.json).
-- [Lượt so sánh 8 luồng](/home/thawn/worksapce/DVC/docs/evaluations/ai-v3-threads8-20261130.json).
-- [JUnit 52 test tự động](/home/thawn/worksapce/DVC/docs/evaluations/ai-v3-tests-20261130.xml).
-- [Hướng dẫn tích hợp, cấu hình và script kiểm thử](/home/thawn/worksapce/DVC/docs/ai-v3-integration.md).
+- [Kết quả HTTP đầy đủ, prompt, đáp án gốc, đáp án cuối và số đo](data/ai-v3-20261130.json).
+- [Lượt so sánh 8 luồng](data/ai-v3-threads8-20261130.json).
+- [JUnit 52 test tự động](data/ai-v3-tests-20261130.xml).
+- [Hướng dẫn tích hợp, cấu hình và script kiểm thử](../../technical/ai-v3-integration.md).
 
 Các JSON có context/đáp án chi tiết của bộ thủ tục và dữ liệu thử, không chứa khóa truy cập. Trace chi tiết chỉ bật cho môi trường đánh giá; không bật tùy tiện với câu hỏi riêng của người dùng thật.

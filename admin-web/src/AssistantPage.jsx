@@ -50,6 +50,7 @@ export function AssistantPage({ request }) {
     </PageHeading>
     {contextId && <div className="sync-info">
       <span>{context ? <>Đang hỏi về <strong>{context.code} — {context.name}</strong></> : 'Đang mở thủ tục đã chọn…'}</span>
+      {context && <Link className="button-link button-small" to={`/admin/procedures?procedureId=${context.id}`}><Icon name="document" />Xem chi tiết</Link>}
       <button className="button-small" disabled={busy} onClick={() => setParams({})}>Tự tìm thủ tục</button>
     </div>}
     {context && context.status !== 'dang_dung' && <p className="notice">Thủ tục này chưa đang áp dụng. Chọn thủ tục đang áp dụng và đồng bộ RAG trước khi hỏi.</p>}
@@ -65,12 +66,12 @@ export function AssistantPage({ request }) {
             {message.assistant?.answerScope === 'overview' && <p className="assistant-caption muted">Bản tóm tắt — xem chi tiết để đọc đầy đủ điều kiện và lưu ý.</p>}
             {message.assistant?.procedures?.length > 0 && <div className="assistant-sources">{message.assistant.procedures.map(p =>
               <Link className="assistant-source" key={p.id} to={`/admin/procedures?procedureId=${p.id}`}>
-                <Icon name="document" /><span><strong>{p.code}</strong><small>{p.name}</small></span><span className="assistant-source-action">Xem chi tiết</span><Icon name="right" />
+                <Icon name="document" /><span><strong>{p.code}</strong><small>{p.name}</small>{p.agencyName && <small>Cơ quan thực hiện: {p.agencyName}</small>}</span><span className="assistant-source-action">Xem chi tiết</span><Icon name="right" />
               </Link>)}</div>}
             {message.assistant?.options?.length > 0 && <div className="assistant-choices"><p>Chọn trường hợp phù hợp:</p>{message.assistant.options.map(p =>
-              <button key={p.id} disabled={busy} onClick={() => send(message.question, p)}>{p.code} — {p.name}</button>)}</div>}
+              <button key={p.id} disabled={busy} onClick={() => send(message.question, p)}><span>{p.code} — {p.name}</span>{p.agencyName && <strong>Cơ quan thực hiện: {p.agencyName}</strong>}</button>)}</div>}
             {message.assistant?.related?.length > 0 && <div className="assistant-sources"><p className="muted">Thủ tục liên quan để bạn tham khảo:</p>{message.assistant.related.map(p =>
-              <Link key={p.id} to={`/admin/procedures?procedureId=${p.id}`}>{p.code} — {p.name}</Link>)}</div>}
+              <Link key={p.id} to={`/admin/procedures?procedureId=${p.id}`}>{p.code} — {p.name}{p.agencyName && ` — ${p.agencyName}`}</Link>)}</div>}
             {message.assistant?.forms?.length > 0 && <div className="assistant-sources">{message.assistant.forms.map((f, i) =>
               <a key={i} href={f.url} target="_blank" rel="noopener noreferrer"><Icon name="download" />{f.name || 'Mở biểu mẫu'}</a>)}</div>}
             {message.latencyMs != null && <small className="assistant-caption">Thời gian xử lý: {(message.latencyMs / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} giây</small>}

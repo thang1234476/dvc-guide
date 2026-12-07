@@ -129,6 +129,7 @@ async def test_truncated_ollama_response_becomes_503_not_no_info(service_factory
         async with httpx.AsyncClient(base_url='http://app',transport=httpx.ASGITransport(app)) as client:
             response=await client.post('/api/v1/rag/query',headers={'X-API-Key':'test-key'},json={'question':'Kết quả là gì?','procedure_id':'1.000894'})
     assert response.status_code==503 and 'bị cắt' in response.json()['detail']
+    assert response.json()['code']=='ANSWER_TOO_LONG'
     assert not service._lock.locked()
 
 
@@ -157,12 +158,13 @@ async def test_explicit_target_at_rank_two_is_not_replaced_by_top_source(service
 
 
 @pytest.mark.asyncio
-async def test_unclear_multiple_sources_still_require_model_source_selection(service_factory):
+async def test_unclear_multiple_sources_require_user_selection_before_model(service_factory):
     raw='Hộ chiếu hoặc Thẻ căn cước.\n\nNguồn: Thủ tục đăng ký kết hôn'
     service,ollama,rag=service_factory(raw)
     rag.ids=['1.000110','1.000894'];rag.scores={'1.000110':0.95,'1.000894':0.94}
     result=await service.query(QueryRequest(question='Cần xuất trình giấy tờ tùy thân nào?'),'test-key')
-    assert len(ollama.calls)==1 and result.source_codes==['1.000894']
+    assert not ollama.calls and result.status=='need_choice'
+    assert {p['ma'] for p in result.options}=={'1.000110','1.000894'}
 
 
 def test_receipt_and_deadline_projection_do_not_feed_wrong_stage_or_unit(procedures,runtime):

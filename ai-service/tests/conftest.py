@@ -98,9 +98,10 @@ class V3Ollama:
     model = 'tthc-v3:q8'
     num_ctx, num_predict = 8192, 900
     def __init__(self, answer):
-        self.answer, self.calls = answer, []
-    async def chat(self, messages, *args):
+        self.answer, self.calls, self.options = answer, [], []
+    async def chat(self, messages, *args, **kwargs):
         self.calls.append(messages)
+        self.options.append(kwargs)
         return self.answer
 
 @pytest.fixture

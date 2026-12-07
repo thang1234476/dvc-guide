@@ -1,7 +1,7 @@
 # tthc_rag.py - Truy xuất (FAISS + BM25 + RRF + Reranker), cập nhật dữ liệu tức thì, kiểm tra sau khi sinh.
 import os, re, json, time, shutil, hashlib, threading
 from copy import deepcopy
-from collections import defaultdict
+from collections import defaultdict, OrderedDict
 import numpy as np
 from app.services import variants as tthc_variants
 from app.services.procedure_sections import supplemental_sections
@@ -152,6 +152,8 @@ class Retriever:
         self.tok = tok_fn or _default_tok()
         self._wlock = threading.Lock()
         self._vec, self._tokc = {}, {}
+        self._search_cache = OrderedDict()
+        self.search_profile = {}
         self.runtime_path = runtime_path or str(data_path) + '.rag-state.json'
         self.versions = {}
         self._load_caches()
@@ -244,6 +246,7 @@ class Retriever:
             if h not in self._tokc:
                 self._tokc[h] = self.tok(t)
         st = _State()
+        st.revision = object()
         st.by_id, st.texts, st.pids = dict(procs), texts, pids
         if texts:
             st.emb = np.stack([self._vec[h] for h in hashes]).astype('float32')
@@ -256,20 +259,39 @@ class Retriever:
     def search(self, query, state=None):
         # Trả về (danh sách mã thủ tục xếp hạng, điểm reranker tốt nhất mỗi thủ tục, by_id cùng phiên bản dữ liệu)
         st = state if state is not None else self.state
+        cache_key = (st.revision, query)
+        if cache_key in self._search_cache:
+            pids, scores = self._search_cache[cache_key]
+            self._search_cache.move_to_end(cache_key)
+            self.search_profile = {'cache_hit': True}
+            return list(pids), dict(scores), st.by_id
+        self.search_profile = {'cache_hit': False}
         if not st.texts:
             return [], {}, st.by_id
         m = min(M_CHUNKS, len(st.texts))
-        _, ids = st.faiss.search(self.embed([query]), m)
+        started = time.perf_counter()
+        embedding = self.embed([query])
+        self.search_profile['embedding_ms'] = round((time.perf_counter() - started) * 1000)
+        started = time.perf_counter()
+        _, ids = st.faiss.search(embedding, m)
+        self.search_profile['dense_ms'] = round((time.perf_counter() - started) * 1000)
         vec = [int(i) for i in ids[0] if i >= 0]
+        started = time.perf_counter()
         bm = [int(i) for i in np.argsort(-st.bm25.get_scores(self.tok(query)))[:m]]
+        self.search_profile['bm25_ms'] = round((time.perf_counter() - started) * 1000)
         cand = _rrf([vec, bm])[:self.rerank_n]
+        started = time.perf_counter()
         scores = np.asarray(self.rerank(query, [st.texts[c] for c in cand]))
+        self.search_profile['rerank_ms'] = round((time.perf_counter() - started) * 1000)
         pids, best = [], {}
         for i in np.argsort(-scores):
             p = st.pids[cand[i]]
             if p not in best:
                 best[p] = float(scores[i]); pids.append(p)
         pids = tthc_variants.prefer_general(query, pids, best, st.by_id)     # ưu tiên thủ tục chung khi câu hỏi không nêu trường hợp đặc biệt
+        self._search_cache[cache_key] = (tuple(pids), dict(best))
+        while len(self._search_cache) > 64:
+            self._search_cache.popitem(last=False)
         return pids, best, st.by_id
 
     def scoped_state(self, allowed):
@@ -286,6 +308,7 @@ class Retriever:
         import faiss
         from rank_bm25 import BM25Okapi
         view = _State()
+        view.revision = (st.revision, tuple(sorted(by_id)))
         indexes = [i for i, code in enumerate(st.pids) if code in by_id]
         view.by_id = by_id
         view.texts = [st.texts[i] for i in indexes]

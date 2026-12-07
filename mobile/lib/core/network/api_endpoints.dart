@@ -20,6 +20,7 @@ class ApiEndpoints {
   static const String fields = '/api/v1/catalog/fields';
   static String procedureById(int id) => '/api/v1/procedures/$id';
   static String procedureAgencies(int id) => '/api/v1/procedures/$id/agencies';
+  static String receivingAgencies(int id) => '/api/v1/procedures/$id/receiving-agencies';
 
     // ── Feedback ─────────────────────────────────────────────────────────────────
   static const String feedback = '/api/v1/feedback';

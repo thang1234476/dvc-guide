@@ -93,10 +93,11 @@ class ApiProcedureRepository implements ProcedureRepository {
     required int diaPhuongId,
   }) => _run<List<CoQuan>>(() async {
     final res = await _dio.get(
-      ApiEndpoints.procedureAgencies(thuTucId),
+      ApiEndpoints.receivingAgencies(thuTucId),
       queryParameters: {'localityId': diaPhuongId},
     );
-    final list = _maps(_body(res)['data']).map(_coQuan).toList();
+    final data = _body(res)['data'] as Map<String, dynamic>;
+    final list = _maps(data['agencies']).map(_coQuan).toList();
     // Cơ quan đã kiểm chứng xếp trước.
     list.sort((a, b) {
       if (a.daKiemChung == b.daKiemChung) return 0;

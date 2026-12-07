@@ -54,10 +54,14 @@ Chỉ thêm `--isolated-sync` khi instance dùng `TTHC_RUNTIME` và cache riêng
 
 ## Giới hạn tích hợp cần theo dõi
 
-Backend mặc định chờ AI 900 giây, và lịch sử đã truyền `sources` để theo dõi thủ tục ở câu hỏi tiếp. Cấu hình `.env` riêng vẫn có thể ghi đè mặc định; cần kiểm tra `AI_SERVICE_TIMEOUT_SECONDS`. Flutter chưa được thay đổi: provider chat và receive timeout 30 giây hiện tại cần xử lý ở giai đoạn nối mobile.
+Backend mặc định chờ AI 900 giây, và lịch sử đã truyền `sources` để theo dõi thủ tục ở câu hỏi tiếp. Cấu hình `.env` riêng vẫn có thể ghi đè mặc định; cần kiểm tra `AI_SERVICE_TIMEOUT_SECONDS`. Flutter đã nối API chat; thời gian chờ nhận riêng cho chat mặc định 930 giây, API thường vẫn 30 giây. Xem [kết nối mobile](../modules/mobile-ai-integration.md).
 
-Backend/admin đã có luồng thử trợ lý, mã/ID và liên kết chi tiết từ database, cùng nút đồng bộ toàn bộ danh mục. Xem [hướng dẫn luồng hỏi đáp và chi tiết](/home/thawn/worksapce/DVC/docs/assistant-answer-details.md). Việc tăng timeout không làm model chạy nhanh hơn; luồng hiện tại vẫn là HTTP đồng bộ.
+Backend/admin đã có luồng thử trợ lý, mã/ID và liên kết chi tiết từ database, cùng nút đồng bộ toàn bộ danh mục. Xem [hướng dẫn luồng hỏi đáp và chi tiết](../modules/assistant-answer-details.md). Việc tăng timeout không làm model chạy nhanh hơn; luồng hiện tại vẫn là HTTP đồng bộ.
 
 Chỉ mục/snapshot hiện thuộc một tiến trình. Không tăng số worker mà chưa thiết kế cơ chế đồng bộ bộ nhớ. Chỉnh dữ liệu thủ tục không cần train lại model khi truy xuất dùng đúng phiên bản đã đồng bộ.
 
-Kết quả đo ngày 30/11/2026 nằm trong [báo cáo đánh giá](/home/thawn/worksapce/DVC/docs/ai-v3-evaluation-20261130.md).
+Kết quả đo ngày 30/11/2026 nằm trong [báo cáo đánh giá](../archive/2026-11-30/ai-v3-evaluation-20261130.md).
+
+## Tối ưu ngày 06/12/2026
+
+Đã bổ sung định tuyến tên/mã chính xác, hỏi chọn nguồn khi mơ hồ, cache theo snapshot/phạm vi nguồn, cửa sổ sinh theo ngân sách token và mã lỗi đáp án chưa hoàn tất. Xem [cơ chế và kết quả kiểm thử](../reports/ai-optimization-20261206.md). Các số đo ngày 30/11 được giữ như kết quả lịch sử.

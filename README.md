@@ -37,7 +37,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-MySQL nhập schema khi tạo volume lần đầu. Mở [Admin Web](http://localhost:5173), [Swagger Spring Boot](http://localhost:8080/swagger-ui.html) hoặc [Swagger AI service](http://localhost:8000/docs). Cách tạo tài khoản quản trị và cấu hình Ollama nằm trong [hướng dẫn chạy chung](docs/development-guide.md#0-chạy-chung-với-docker-compose).
+MySQL nhập schema khi tạo volume lần đầu. Mở [Admin Web](http://localhost:5173), [Swagger Spring Boot](http://localhost:8080/swagger-ui.html) hoặc [Swagger AI service](http://localhost:8000/docs). Cách tạo tài khoản quản trị và cấu hình Ollama nằm trong [hướng dẫn chạy chung](docs/guides/development-guide.md#0-chạy-chung-với-docker-compose).
 
 ## Chạy từng thành phần
 
@@ -48,11 +48,10 @@ Chạy từ thư mục gốc với một database trống.
 mysql --default-character-set=utf8mb4 -u root -p < infrastructure/database/schema.sql
 cd server
 cp .env.example .env   # Điền thông tin kết nối
-set -a
-source .env
-set +a
 mvn spring-boot:run
 ```
+
+Backend tự đọc `server/.env` khi khởi động.
 
 Swagger mở tại [localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 
@@ -64,13 +63,16 @@ npm ci
 npm run dev
 ```
 
-Mở [localhost:5173](http://localhost:5173) sau khi khởi tạo tài khoản quản trị theo [hướng dẫn phát triển](docs/development-guide.md#2-chạy-admin-web-react).
+Mở [localhost:5173](http://localhost:5173) sau khi khởi tạo tài khoản quản trị theo [hướng dẫn phát triển](docs/guides/development-guide.md#2-chạy-admin-web-react).
 
 ### Mobile (Flutter)
 ```bash
 cd mobile
 flutter pub get
-flutter run --dart-define=API_URL=http://localhost:8080
+# Android emulator
+flutter run --dart-define=API_URL=http://10.0.2.2:8080
+# Điện thoại thật: thay YOUR_MACHINE_IP bằng IP LAN của máy chạy backend
+# flutter run -d DEVICE_ID --dart-define=API_URL=http://YOUR_MACHINE_IP:8080
 ```
 
 ### AI Service (Python FastAPI)
@@ -85,13 +87,14 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 ## Tài liệu
 
-- [Kiến trúc tổng thể](docs/architecture.md)
-- [Cấu trúc dự án](docs/project-structure.md)
-- [Quy tắc coding](docs/coding-conventions.md)
-- [Hướng dẫn phát triển](docs/development-guide.md)
-- [Hỏi đáp AI và xem chi tiết thủ tục](/home/thawn/worksapce/DVC/docs/assistant-answer-details.md)
+Bắt đầu ở [mục lục tài liệu](docs/README.md): hướng dẫn chạy, module chức năng, kiến trúc, kế hoạch và kết quả kiểm thử đã được chia theo nhóm.
+
+- [Cài và chạy dự án](docs/guides/development-guide.md)
+- [Cài model và AI-service](docs/guides/huong-dan-cai-model-va-ai-service.md)
+- [Kiến trúc và cấu trúc thư mục](docs/technical/architecture.md)
+- [Roadmap và deadline](docs/planning/roadmap.md)
+- [Kết quả kiểm thử và phần còn hạn chế](docs/reports/README.md)
 
 ## Trạng thái
 
-> **Phase:** Core Foundation  
-> **Phiên bản:** 0.1.0-SNAPSHOT
+Xem [tổng hợp kiểm thử ngày 07/12/2026](docs/reports/README.md) để biết phần đã kiểm chứng, kết quả sau sửa mobile và những giới hạn còn lại. Kết quả test không thay thế việc chạy thử trên điện thoại thật.

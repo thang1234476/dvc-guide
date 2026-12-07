@@ -25,6 +25,7 @@ import 'package:dvc_guide_mobile/features/procedure/data/repositories/fake_favor
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/favorites_repository_provider.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/mock_procedure_repository.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/procedure_repository_provider.dart';
+import 'package:dvc_guide_mobile/features/procedure/data/services/case_locality_preferences.dart';
 import 'package:dvc_guide_mobile/features/procedure/presentation/screens/find_agency_screen.dart';
 import 'package:dvc_guide_mobile/features/procedure/presentation/screens/procedure_detail_screen.dart';
 import 'package:dvc_guide_mobile/shared/enums/procedure_enums.dart';
@@ -212,10 +213,9 @@ void main() {
       addTearDown(tester.view.reset);
 
       // Địa phương 1 có agency 1 (đã kiểm chứng) và agency 2 (AI chưa kiểm chứng)
-      SharedPreferences.setMockInitialValues({
-        AppConstants.kLastSelectedDiaPhuongKey: 1,
-      });
+      SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      await CaseLocalityPreferences(prefs).save(null, 'case-001', 1);
 
       await tester.pumpWidget(
         buildTestScope(
@@ -247,10 +247,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      SharedPreferences.setMockInitialValues({
-        AppConstants.kLastSelectedDiaPhuongKey: 1,
-      });
+      SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      await CaseLocalityPreferences(prefs).save(null, 'case-001', 1);
 
       await tester.pumpWidget(
         buildTestScope(
@@ -286,10 +285,9 @@ void main() {
 
         final fakeLauncher = FakeUrlLauncherService();
         // Chọn địa phương 2 (có id 7 có tọa độ, id 10 thiếu tọa độ nhưng có địa chỉ)
-        SharedPreferences.setMockInitialValues({
-          AppConstants.kLastSelectedDiaPhuongKey: 2,
-        });
+        SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
+        await CaseLocalityPreferences(prefs).save(null, 'case-001', 2);
 
         await tester.pumpWidget(
           buildTestScope(
@@ -329,10 +327,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      SharedPreferences.setMockInitialValues({
-        AppConstants.kLastSelectedDiaPhuongKey: 1,
-      });
+      SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      await CaseLocalityPreferences(prefs).save(null, 'case-001', 1);
       final myCasesRepo = MockMyCasesRepository();
 
       await tester.pumpWidget(
@@ -356,6 +353,8 @@ void main() {
       expect(find.text(AppStrings.unselectAction), findsOneWidget);
 
       // Bấm "Bỏ chọn"
+      await tester.ensureVisible(find.text(AppStrings.unselectAction));
+      await tester.pump();
       await tester.tap(find.text(AppStrings.unselectAction));
       await tester.pump(const Duration(milliseconds: 200));
 
@@ -376,10 +375,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      SharedPreferences.setMockInitialValues({
-        AppConstants.kLastSelectedDiaPhuongKey: 1,
-      });
+      SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      await CaseLocalityPreferences(prefs).save(null, 'case-001', 1);
       final mockGopY = MockGopYRepository();
 
       await tester.pumpWidget(
@@ -475,8 +473,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
 
-      // SharedPreferences phải lưu địa phương 2
-      expect(prefs.getInt(AppConstants.kLastSelectedDiaPhuongKey), 2);
+      // Only this dossier's locality is saved, independently of the profile.
+      expect(CaseLocalityPreferences(prefs).resolve(userId: null, caseId: 'case-001', validIds: {1, 2}), 2);
+      expect(prefs.getInt(AppConstants.kLastSelectedDiaPhuongKey), isNull);
     });
 
     testWidgets(

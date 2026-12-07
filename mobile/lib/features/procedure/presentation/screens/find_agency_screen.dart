@@ -23,6 +23,7 @@ import '../../../my_cases/data/repositories/my_cases_repository_provider.dart';
 import '../../../my_cases/presentation/viewmodels/my_cases_viewmodel.dart';
 import '../../data/models/procedure_models.dart';
 import '../../data/repositories/procedure_repository_provider.dart';
+import '../../data/services/case_locality_preferences.dart';
 
 class FindAgencyScreen extends ConsumerStatefulWidget {
   final int thuTucId;
@@ -50,6 +51,8 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
   bool _isLoadingInitial = true;
   bool _isLoadingAgencies = false;
   String? _error;
+  String? _ownerId;
+  int _lookupGeneration = 0;
 
   ThuTucDetail? _procedure;
   HoSoCuaToi? _caseItem;
@@ -61,6 +64,8 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
   }
 
   Future<void> _loadInitialData() async {
+    _ownerId = ref.read(authControllerProvider).user?.id;
+    final owner = _ownerId;
     setState(() {
       _isLoadingInitial = true;
       _error = null;
@@ -77,23 +82,19 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
         casesRepo.getCaseById(widget.caseId),
         authRepo.getDiaPhuongList(),
       ]);
+      if (!mounted || ref.read(authControllerProvider).user?.id != owner) return;
 
       _procedure = results[0] as ThuTucDetail?;
       _caseItem = results[1] as HoSoCuaToi?;
       _diaPhuongList = results[2] as List<DiaPhuong>;
 
-      // Determine default diaPhuongId:
-      // 1. User diaPhuongId if logged in
       final authState = ref.read(authControllerProvider);
-      int? initialDpId = authState.user?.diaPhuongId;
-
-      // 2. If not, check SharedPreferences
-      if (initialDpId == null) {
-        final saved = prefs.getInt(AppConstants.kLastSelectedDiaPhuongKey);
-        if (saved != null) {
-          initialDpId = saved;
-        }
-      }
+      final initialDpId = CaseLocalityPreferences(prefs).resolve(
+        userId: owner,
+        caseId: widget.caseId,
+        validIds: _diaPhuongList.map((d) => d.id).toSet(),
+        profileLocalityId: authState.user?.diaPhuongId,
+      );
 
       _selectedDiaPhuongId = initialDpId;
       if (mounted) {
@@ -114,9 +115,12 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
   }
 
   Future<void> _loadAgencies(int diaPhuongId) async {
+    final generation = ++_lookupGeneration;
+    final owner = _ownerId;
     setState(() {
       _isLoadingAgencies = true;
       _error = null;
+      _agencies = [];
     });
 
     try {
@@ -125,14 +129,18 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
         thuTucId: widget.thuTucId,
         diaPhuongId: diaPhuongId,
       );
-      if (mounted) {
+      if (mounted && generation == _lookupGeneration &&
+          ref.read(authControllerProvider).user?.id == owner &&
+          _selectedDiaPhuongId == diaPhuongId) {
         setState(() {
           _agencies = list;
           _isLoadingAgencies = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && generation == _lookupGeneration &&
+          ref.read(authControllerProvider).user?.id == owner &&
+          _selectedDiaPhuongId == diaPhuongId) {
         setState(() {
           _error = e.toString();
           _isLoadingAgencies = false;
@@ -147,16 +155,29 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
       list: _diaPhuongList,
       selectedId: _selectedDiaPhuongId,
       onSelected: (newId) async {
-        setState(() => _selectedDiaPhuongId = newId);
+        ++_lookupGeneration;
+        setState(() {
+          _selectedDiaPhuongId = newId;
+          _agencies = [];
+          _isLoadingAgencies = false;
+          _error = null;
+        });
         final prefs = ref.read(sharedPreferencesProvider);
+        try {
+          await CaseLocalityPreferences(prefs).save(_ownerId, widget.caseId, newId);
+        } catch (_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Chưa nhớ được địa phương trên thiết bị. Lựa chọn vẫn dùng được trong lần tìm này.'),
+            ));
+          }
+        }
+        if (!mounted || _selectedDiaPhuongId != newId ||
+            ref.read(authControllerProvider).user?.id != _ownerId) {
+          return;
+        }
         if (newId != null) {
-          await prefs.setInt(AppConstants.kLastSelectedDiaPhuongKey, newId);
           _loadAgencies(newId);
-        } else {
-          await prefs.remove(AppConstants.kLastSelectedDiaPhuongKey);
-          setState(() {
-            _agencies = [];
-          });
         }
       },
     );
@@ -416,6 +437,12 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
               ),
               const SizedBox(height: 10),
 
+              Text(
+                'Tìm trong khu vực đã chọn. Địa phương này được nhớ riêng cho hồ sơ trên thiết bị; không đổi thông tin tài khoản.',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+
               // ── Ô chọn địa phương ──────────────────────────────────────────
               InkWell(
                 key: const ValueKey('find_agency_location_picker'),
@@ -521,7 +548,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        AppStrings.tryOtherLocation,
+                        'Chưa có địa chỉ đã lưu cho thủ tục trong khu vực này. Dịch vụ tìm địa chỉ bên ngoài chưa được kích hoạt.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -578,7 +605,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${AppStrings.agencyDisclaimerNotice}${AppConstants.kUseSampleData ? AppStrings.sampleDataSuffix : ''}',
+                        '${AppStrings.agencyDisclaimerNotice}${AppConstants.useMockProcedure ? AppStrings.sampleDataSuffix : ''}',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontStyle: FontStyle.italic,

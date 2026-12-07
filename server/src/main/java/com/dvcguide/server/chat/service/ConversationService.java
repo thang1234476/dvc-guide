@@ -135,11 +135,25 @@ public class ConversationService {
     @Transactional
     public Exchange append(String userId, String id, ChatSnapshot snapshot, String question,
                            AiServiceClient.Answer answer) {
+        return append(userId, id, snapshot, question, answer, null);
+    }
+
+    public void validateSelection(Integer procedureId) {
+        if (procedureId != null) procedures.findPublished(procedureId);
+    }
+
+    @Transactional
+    public Exchange append(String userId, String id, ChatSnapshot snapshot, String question,
+                           AiServiceClient.Answer answer, Integer procedureId) {
         var conversation = lockOwned(userId, id);
         if (!Objects.equals(messages.latestId(id), snapshot.latestMessageId())
                 || !Objects.equals(conversation.getThuTucId(), snapshot.procedureId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Hội thoại đã có thay đổi. Hãy tải lại trước khi gửi câu hỏi.");
+        }
+        if (procedureId != null) {
+            validateSelection(procedureId);
+            conversation.setThuTucId(procedureId);
         }
 
         Message userMessage = newMessage(id, MessageRole.user, question);

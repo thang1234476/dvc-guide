@@ -111,7 +111,7 @@ Mở [localhost:5173](http://localhost:5173). Vite chuyển tiếp `/api` đến
 
 Admin có thể tạo, sửa và ngừng áp dụng thủ tục. Mỗi lần thay đổi thành công cập nhật phiên bản và ghi nhật ký trong cùng giao dịch. Import dữ liệu danh mục và nội dung thủ tục để có dữ liệu tra cứu ban đầu. Schema đính kèm chỉ chứa DDL.
 
-Form thủ tục hỗ trợ đầy đủ nội dung theo `clean.json`, kèm xuất JSON toàn bộ / đang áp dụng / từng thủ tục. Xem [quản lý nội dung thủ tục và xuất JSON](admin-procedures.md).
+Form thủ tục hỗ trợ đầy đủ nội dung theo `clean.json`, kèm xuất JSON toàn bộ / đang áp dụng / từng thủ tục. Xem [quản lý nội dung thủ tục và xuất JSON](../modules/admin-procedures.md).
 
 ### URL và giữ đăng nhập khi tải lại trang
 
@@ -158,11 +158,11 @@ Chạy kiểm thử module bằng `mvn -Dtest=AdministratorControllerTest,Admini
 
 ### Nhập dữ liệu và cập nhật RAG
 
-Web admin có thêm **Nhập dữ liệu** (`/admin/imports`) và **Đồng bộ RAG** (`/admin/ai-sources`). Với database đã tạo trước bản cập nhật này, chạy `infrastructure/database/migrations/20261128_rag_vietnamese_names.sql` theo [hướng dẫn nhập và đồng bộ RAG](import-rag-sync.md), cấu hình `AI_SERVICE_API_KEY` khớp `TTHC_API_KEYS`, rồi khởi động lại hai dịch vụ. Script tạo hoặc chuyển ba bảng mới sang tên tiếng Việt, giữ dữ liệu đã có. Thêm, sửa và ngừng áp dụng thủ tục sẽ tự ghi yêu cầu đồng bộ trong cùng giao dịch database.
+Web admin có thêm **Nhập dữ liệu** (`/admin/imports`) và **Đồng bộ RAG** (`/admin/ai-sources`). Với database đã tạo trước bản cập nhật này, chạy `infrastructure/database/migrations/20261128_rag_vietnamese_names.sql` theo [hướng dẫn nhập và đồng bộ RAG](../modules/import-rag-sync.md), cấu hình `AI_SERVICE_API_KEY` khớp `TTHC_API_KEYS`, rồi khởi động lại hai dịch vụ. Script tạo hoặc chuyển ba bảng mới sang tên tiếng Việt, giữ dữ liệu đã có. Thêm, sửa và ngừng áp dụng thủ tục sẽ tự ghi yêu cầu đồng bộ trong cùng giao dịch database.
 
 ### Lịch sử thay đổi
 
-Mở **Lịch sử thay đổi** để lọc theo người thay đổi, thao tác, bảng / ID bản ghi và thời gian, rồi xem nội dung trước và sau. Trong trang **Thủ tục**, liên kết **Lịch sử** mở sẵn lịch sử của thủ tục tương ứng. Module dùng bảng `nhat_ky_thay_doi` đã có; tài khoản `admin` và `bien_tap` đều được xem. Xem [hướng dẫn và API lịch sử thay đổi](change-history.md).
+Mở **Lịch sử thay đổi** để lọc theo người thay đổi, thao tác, bảng / ID bản ghi và thời gian, rồi xem nội dung trước và sau. Trong trang **Thủ tục**, liên kết **Lịch sử** mở sẵn lịch sử của thủ tục tương ứng. Module dùng bảng `nhat_ky_thay_doi` đã có; tài khoản `admin` và `bien_tap` đều được xem. Xem [hướng dẫn và API lịch sử thay đổi](../modules/change-history.md).
 
 ---
 
@@ -225,7 +225,7 @@ cp .env.example .env
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Nhập `OLLAMA_BASE_URL` và `OLLAMA_MODEL` trong `.env` khi muốn gọi model. Spring Boot gọi FastAPI qua biến `AI_SERVICE_URL`. [Hướng dẫn AI service](../ai-service/README.md)
+Nhập `OLLAMA_BASE_URL` và `OLLAMA_MODEL` trong `.env` khi muốn gọi model. Spring Boot gọi FastAPI qua biến `AI_SERVICE_URL`. [Hướng dẫn AI service](../../ai-service/README.md)
 
 ### Thử luồng hội thoại trong Swagger Spring Boot
 

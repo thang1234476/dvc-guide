@@ -65,6 +65,40 @@ class HttpAiCatalogTest {
     private ApplicationConfig config() {
         var config = new ApplicationConfig(); config.setBaseUrl("http://ai.test"); config.setApiKey("test-private-key"); return config;
     }
+
+    @Test
+    void distinguishesIncompleteAnswersFromNetworkFailuresWithoutLeakingUpstreamText() {
+        var builder = RestClient.builder().baseUrl("http://ai.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new HttpAiServiceClient(builder.build(), config());
+        server.expect(requestTo("http://ai.test/api/v1/rag/query")).andRespond(
+                org.springframework.test.web.client.response.MockRestResponseCreators.withStatus(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE)
+                        .contentType(MediaType.APPLICATION_JSON).body("{\"code\":\"ANSWER_TOO_LONG\",\"detail\":\"private prompt must not leak\"}"));
+        var query = new AiServiceClient.Query("Hỏi?", List.of(), List.of(), List.of());
+        assertThatThrownBy(() -> client.query(query))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class, error -> {
+                    assertThat(error.getStatusCode().value()).isEqualTo(503);
+                    assertThat(error.getReason()).contains("vượt giới hạn độ dài").doesNotContain("private prompt");
+                });
+    }
+
+    @Test
+    void contextOverflowIsActionableAndUnknownUpstreamErrorsStayGeneric() {
+        var builder = RestClient.builder().baseUrl("http://ai.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new HttpAiServiceClient(builder.build(), config());
+        server.expect(requestTo("http://ai.test/api/v1/rag/query")).andRespond(
+                org.springframework.test.web.client.response.MockRestResponseCreators.withStatus(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY)
+                        .contentType(MediaType.APPLICATION_JSON).body("{\"code\":\"CONTEXT_TOO_LONG\"}"));
+        server.expect(requestTo("http://ai.test/api/v1/rag/query")).andRespond(
+                org.springframework.test.web.client.response.MockRestResponseCreators.withStatus(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE)
+                        .contentType(MediaType.APPLICATION_JSON).body("{\"detail\":\"private infrastructure error\"}"));
+        var query = new AiServiceClient.Query("Hỏi?", List.of(), List.of(), List.of());
+        assertThatThrownBy(() -> client.query(query)).isInstanceOfSatisfying(
+                org.springframework.web.server.ResponseStatusException.class, error -> assertThat(error.getStatusCode().value()).isEqualTo(422));
+        assertThatThrownBy(() -> client.query(query)).isInstanceOfSatisfying(
+                org.springframework.web.server.ResponseStatusException.class, error -> assertThat(error.getReason()).doesNotContain("private infrastructure"));
+    }
     private String answer(int version) {
         return "{\"answer\":\"Lệ phí 1000 VND\",\"source_codes\":[\"CODE\"],\"how\":\"answered\",\"latency_ms\":1,\"model\":\"test\","
                 + "\"source_versions\":[{\"procedure_id\":1,\"code\":\"CODE\",\"version\":" + version + "}]}";

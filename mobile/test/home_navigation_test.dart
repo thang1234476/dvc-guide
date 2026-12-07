@@ -12,6 +12,9 @@ import 'package:dvc_guide_mobile/core/providers/shared_preferences_provider.dart
 import 'package:dvc_guide_mobile/features/auth/data/datasources/token_storage.dart';
 import 'package:dvc_guide_mobile/features/auth/data/repositories/auth_repository_provider.dart';
 import 'package:dvc_guide_mobile/features/auth/data/repositories/mock_auth_repository.dart';
+import 'package:dvc_guide_mobile/features/auth/data/models/auth_user.dart';
+import 'package:dvc_guide_mobile/features/auth/presentation/viewmodels/auth_controller.dart';
+import 'package:dvc_guide_mobile/features/auth/presentation/viewmodels/auth_state.dart';
 import 'package:dvc_guide_mobile/features/auth/presentation/viewmodels/token_storage_provider.dart';
 import 'package:dvc_guide_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:dvc_guide_mobile/features/my_cases/data/models/my_case_models.dart';
@@ -23,6 +26,8 @@ import 'package:dvc_guide_mobile/features/onboarding/data/repositories/onboardin
 import 'package:dvc_guide_mobile/features/procedure/data/models/procedure_models.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/fake_favorites_repository.dart';
 import 'package:dvc_guide_mobile/features/procedure/data/repositories/favorites_repository_provider.dart';
+import 'package:dvc_guide_mobile/features/procedure/data/repositories/mock_procedure_repository.dart';
+import 'package:dvc_guide_mobile/features/procedure/data/repositories/procedure_repository_provider.dart';
 import 'package:dvc_guide_mobile/features/procedure/presentation/screens/procedure_detail_screen.dart';
 import 'package:dvc_guide_mobile/shared/enums/procedure_enums.dart';
 import 'package:dvc_guide_mobile/shared/widgets/section_card.dart';
@@ -97,6 +102,24 @@ class EmptyFakeMyCasesRepository implements MyCasesRepository {
   Future<void> clearAll() async {}
 }
 
+class _SignedInAuth extends AuthController {
+  @override
+  AuthState build() => const AuthState(
+    status: AuthStatus.authenticated,
+    user: AuthUser(id: 'home-test-user', email: 'home@example.test'),
+  );
+}
+
+Future<FakeTokenStorage> _signedInStorage() async {
+  final storage = FakeTokenStorage();
+  await storage.saveToken('mock_jwt_token_demo-user-uuid-1234-5678');
+  await storage.saveUserInfo(
+    id: 'demo-user-uuid-1234-5678',
+    email: 'demo@dvcguide.vn',
+  );
+  return storage;
+}
+
 /// Dựng HomeScreen trong MaterialApp thường (không qua router của app).
 Widget _buildHome({
   required FakeFavoritesRepository fav,
@@ -106,6 +129,8 @@ Widget _buildHome({
     overrides: [
       favoritesRepositoryProvider.overrideWithValue(fav),
       myCasesRepositoryProvider.overrideWithValue(cases),
+      procedureRepositoryProvider.overrideWithValue(MockProcedureRepository()),
+      authControllerProvider.overrideWith(_SignedInAuth.new),
     ],
     child: const MaterialApp(
       localizationsDelegates: [
@@ -139,7 +164,7 @@ void main() {
           AppConstants.kAuthGateSeenKey: true,
         });
         final prefs = await SharedPreferences.getInstance();
-        final fakeStorage = FakeTokenStorage();
+        final fakeStorage = await _signedInStorage();
         final authRepo = MockAuthRepository(tokenStorage: fakeStorage);
         final fakeFav = FakeFavoritesRepository();
         final mockMyCases = MockMyCasesRepository();
@@ -150,6 +175,9 @@ void main() {
               sharedPreferencesProvider.overrideWithValue(prefs),
               tokenStorageProvider.overrideWithValue(fakeStorage),
               authRepositoryProvider.overrideWithValue(authRepo),
+              procedureRepositoryProvider.overrideWithValue(
+                MockProcedureRepository(),
+              ),
               favoritesRepositoryProvider.overrideWithValue(fakeFav),
               myCasesRepositoryProvider.overrideWithValue(mockMyCases),
               reminderServiceProvider.overrideWithValue(FakeReminderService()),
@@ -330,12 +358,17 @@ void main() {
             ),
           ],
         );
+        addTearDown(router.dispose);
 
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
               favoritesRepositoryProvider.overrideWithValue(fakeFav),
               myCasesRepositoryProvider.overrideWithValue(mockMyCases),
+              procedureRepositoryProvider.overrideWithValue(
+                MockProcedureRepository(),
+              ),
+              authControllerProvider.overrideWith(_SignedInAuth.new),
             ],
             child: MaterialApp.router(
               routerConfig: router,
@@ -424,7 +457,7 @@ void main() {
           AppConstants.kAuthGateSeenKey: true,
         });
         final prefs = await SharedPreferences.getInstance();
-        final fakeStorage = FakeTokenStorage();
+        final fakeStorage = await _signedInStorage();
         final authRepo = MockAuthRepository(tokenStorage: fakeStorage);
         final fakeFav = FakeFavoritesRepository();
         final mockMyCases = MockMyCasesRepository();
@@ -435,8 +468,11 @@ void main() {
               sharedPreferencesProvider.overrideWithValue(prefs),
               tokenStorageProvider.overrideWithValue(fakeStorage),
               authRepositoryProvider.overrideWithValue(authRepo),
+              procedureRepositoryProvider.overrideWithValue(
+                MockProcedureRepository(),
+              ),
               favoritesRepositoryProvider.overrideWithValue(fakeFav),
-                            myCasesRepositoryProvider.overrideWithValue(mockMyCases),
+              myCasesRepositoryProvider.overrideWithValue(mockMyCases),
               reminderServiceProvider.overrideWithValue(FakeReminderService()),
             ],
             child: const DvcGuideApp(),

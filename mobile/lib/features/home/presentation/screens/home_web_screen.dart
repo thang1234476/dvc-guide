@@ -473,7 +473,7 @@ class _HomeWebScreenState extends ConsumerState<HomeWebScreen> {
           ),
         ),
         const Spacer(),
-        if (trailing != null) trailing,
+        ?trailing,
       ],
     );
   }

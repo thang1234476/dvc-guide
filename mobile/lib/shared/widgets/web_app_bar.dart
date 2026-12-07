@@ -72,7 +72,7 @@ class WebBrandNavRow extends StatelessWidget {
             ),
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }

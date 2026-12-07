@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import uuid
+import hashlib
 from time import perf_counter
 
 from fastapi import HTTPException
@@ -20,6 +21,7 @@ from app.schemas.rag_schemas import GeneratedAnswer, QueryRequest, QueryResponse
 from app.services.retrieval import Retriever
 from app.services.verify import verify_answer
 from app.services.response_meta import cited_pids, variant_options, variant_options_text
+from app.services.routing import exact_targets, plausible_choices, comparison
 from app.services import forms as TF, variants as TV, dialog as TD, mau_hoi as TM
 
 SIBLING_ASK = "Thủ tục này có nhiều trường hợp tùy theo cơ quan hoặc cấp thực hiện. Bạn đang thuộc trường hợp nào?"
@@ -97,7 +99,9 @@ class RagService:
         self.authorize(x_api_key)
         waiting = perf_counter()
         await self._acquire()
-        self._trace = {'request_id': uuid.uuid4().hex, 'queue_ms': elapsed_ms(waiting)}
+        self._trace = {'request_id': uuid.uuid4().hex, 'queue_ms': elapsed_ms(waiting),
+                       'requested_procedure': request.procedure_id or [s.code for s in request.sources],
+                       'history_count': len(request.history)}
         started = perf_counter()
         result = None
         try:
@@ -180,6 +184,10 @@ class RagService:
 
         view = self.rag.scoped_state(body.allowed_procedures)
         by_id0 = view.by_id
+        versions = sorted((code, p.get('_sync', {}).get('procedure_id'), p.get('_sync', {}).get('version'))
+                          for code, p in by_id0.items())
+        self._trace['catalog_scope'] = {'count': len(versions), 'digest': hashlib.sha256(
+            json.dumps(versions, ensure_ascii=False).encode()).hexdigest()}
         if body.procedure_id and body.procedure_id not in by_id0:
             return QueryResponse(answer='Thủ tục được chọn chưa có trong nguồn đang áp dụng hoặc chưa đồng bộ đúng phiên bản. Hãy mở lại thủ tục sau khi cập nhật RAG.',
                                  source_codes=[], how='gate', status='no_info', flow='excluded', latency_ms=elapsed_ms(started), model=self._ollama.model)
@@ -199,11 +207,13 @@ class RagService:
             turn["sources"] = refs
 
         groups = TD.build_groups(by_id0)
+        named = exact_targets(q, by_id0) if not body.procedure_id else []
+        named_pid = named[0] if len(named) == 1 else None
         fm = await run_in_threadpool(
             TF.xin_mau, q, by_id0,
-            procedure_id=body.procedure_id,
+            procedure_id=body.procedure_id or named_pid,
             history=history,
-            retrieve=lambda text: self._search(text, view)[0],
+            retrieve=lambda text: self._form_candidates(text, view),
             groups=groups,
         )
         how, reason, answer, top = "", "", NO_INFO, None
@@ -241,11 +251,19 @@ class RagService:
                 chosen = True
             elif prev and pure and len(hp) == 1 and hp[0] in by_id0:
                 pid, chosen, pinned = hp[0], True, True
+            elif named_pid:
+                pid = named_pid
+                self._trace['routing'] = 'exact_catalog_match'
 
             if pid:
                 by_id, pids, top, passed = (
                     by_id0, [pid], 1.0, True
                 )
+            elif named:
+                by_id, pids, top, passed = by_id0, named, 1.0, True
+                how, answer = 'choose', SIBLING_ASK
+                options = variant_options(named[:6], by_id0)
+                self._trace['routing'] = 'ambiguous_catalog_match'
             else:
                 pids, best, by_id = await run_in_threadpool(
                     self._search, rq, view
@@ -267,6 +285,13 @@ class RagService:
                         ]
                     elif x != pids[0]:
                         pids, chosen = [x], True
+                    elif not comparison(q):
+                        candidates = plausible_choices(pids, best, self.tau)
+                        if len(candidates) > 1:
+                            how, answer = 'choose', 'Có nhiều thủ tục phù hợp. Bạn chọn thủ tục hoặc nhập mã cụ thể để mình trả lời đúng trường hợp.'
+                            options = variant_options(candidates, by_id)
+                        else:
+                            pids = pids[:1]
 
             if how == "choose":
                 pass
@@ -316,13 +341,28 @@ class RagService:
         pids, scores, by_id = self.rag.search(query, state=view)
         self._trace.setdefault('retrieval', []).append({
             'query': query, 'latency_ms': elapsed_ms(started),
-            'candidates': [{'code': p, 'score': scores[p]} for p in pids]})
+            'candidates': [{'code': p, 'score': scores[p]} for p in pids],
+            **getattr(self.rag, 'search_profile', {})})
         return pids, scores, by_id
+
+    def _form_candidates(self, query, view):
+        pids, scores, _ = self._search(query, view)
+        return [pid for pid in pids if scores[pid] >= self.tau]
 
     async def _generate(self, messages):
         started = perf_counter()
         try:
-            raw = await self._ollama.chat(messages)
+            inputs = self._trace.get('prompt_meta', {}).get('input_tokens')
+            options = {}
+            if self.runtime is not None and inputs is not None:
+                maximum = getattr(self._ollama, 'num_ctx', 8192)
+                needed = inputs + getattr(self._ollama, 'num_predict', 900) + 128
+                # Budget comes from the same tokenizer/template as training.
+                # Select capacity, never truncate the source to fit a small KV cache.
+                context = min(maximum, max(2048, 1 << (max(needed, 1) - 1).bit_length()))
+                options['num_ctx'] = context
+                self._trace['generation_context'] = {'input_tokens': inputs, 'required_with_reserve': needed, 'num_ctx': context}
+            raw = await self._ollama.chat(messages, **options)
             self._trace.setdefault('generation', []).append(getattr(raw, 'metadata', {}))
             if os.getenv('TTHC_TRACE_CONTEXT') == '1':
                 self._trace.setdefault('raw_answers', []).append(str(raw))
@@ -367,7 +407,7 @@ class RagService:
         result = {'how': 'guard', 'reason': '',
                   'answer': 'Chưa đủ căn cứ để xác minh đầy đủ câu trả lời. Bạn có thể hỏi cụ thể hơn hoặc xem chi tiết thủ tục.',
                   'sources': [], 'forms': [], 'options': [], 'related': []}
-        used = pids[:K]
+        used = pids[:K] if comparison(q) else pids[:1]
         raw, flow, msgs = None, 'answered', None
         if self.runtime is not None:
             direct_pid = direct_source_pid(q, pids[:K], by_id, chosen)

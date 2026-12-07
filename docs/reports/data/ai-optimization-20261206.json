@@ -1,0 +1,1353 @@
+{
+  "date": "2026-12-06T21:40:12+0700",
+  "catalog_count": 198,
+  "cases": [
+    {
+      "name": "original_failed_question",
+      "request": {
+        "question": "tôi muốn đăng ký kết hôn thì cần những gì?"
+      },
+      "http": 200,
+      "wall_s": 0.045,
+      "response": {
+        "answer": "Câu hỏi của bạn chưa nói rõ trường hợp, nên mình trả lời theo trường hợp thông thường (không kèm điều kiện đặc biệt): «Thủ tục đăng ký kết hôn».\n\nTóm tắt các mục hồ sơ trong dữ liệu nguồn (áp dụng tùy trường hợp):\nGiấy tờ phải xuất trình:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n- Giấy tờ có giá trị chứng minh thông tin về cư trú trong trường hợp cơ quan đăng ký hộ tịch không thể khai thác được thông tin về nơi cư trú của công dân theo các phương thức quy định tại khoản 2 Điều 14 Nghị định số 104/2022/NĐ-CP ngày 21/12/2022 của Chính phủ.\n- Trường hợp gửi hồ sơ qua hệ thống bưu chính thì phải gửi kèm theo bản sao có chứng thực các giấy tờ phải xuất trình nêu trên.\nThành phần hồ sơ:\n- Mẫu hộ tịch điện tử tương tác đăng ký kết hôn (do người yêu cầu cung cấp thông tin theo hướng dẫn trên Cổng dịch vụ công, nếu người có yêu cầu lựa chọn nộp hồ sơ theo hình thức trực tuyến)\n- Người có yêu cầu đăng ký kết hôn thực hiện việc nộp/xuất trình (theo hình thức trực tiếp) hoặc tải lên (theo hình thức trực tuyến) các giấy tờ sau:\n- Tờ khai đăng ký kết hôn theo mẫu, có đủ thông tin của hai bên nam, nữ.\nMở Xem chi tiết để đọc đầy đủ số bản, điều kiện, lưu ý và biểu mẫu trước khi chuẩn bị hồ sơ.\n\nNguồn: Thủ tục đăng ký kết hôn\n\nNếu trường hợp của bạn khác, bạn chọn một trường hợp dưới đây để mình trả lời đúng hơn:\n- Thủ tục đăng ký lại kết hôn — Cơ quan đại diện ngoại giao\n- Thủ tục đăng ký lại kết hôn — Ủy ban Nhân dân xã, phường, thị trấn.\n- Thủ tục đăng ký kết hôn lưu động\n- Thủ tục đăng ký kết hôn có yếu tố nước ngoài\n- Thủ tục đăng ký lại kết hôn có yếu tố nước ngoài\n- Thủ tục đăng ký kết hôn có yếu tố nước ngoài tại khu vực biên giới",
+        "source_codes": [
+          "1.000894"
+        ],
+        "answer_scope": "overview",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.000894",
+            "title": "Thủ tục đăng ký kết hôn",
+            "procedure_id": 51,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 42,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "source_dossier_overview",
+        "sources": [
+          {
+            "ma": "1.000894",
+            "ten": "Thủ tục đăng ký kết hôn"
+          }
+        ],
+        "forms": [],
+        "options": [
+          {
+            "ma": "2.000507",
+            "ten": "Thủ tục đăng ký lại kết hôn — Cơ quan đại diện ngoại giao"
+          },
+          {
+            "ma": "1.004746",
+            "ten": "Thủ tục đăng ký lại kết hôn — Ủy ban Nhân dân xã, phường, thị trấn."
+          },
+          {
+            "ma": "1.000593",
+            "ten": "Thủ tục đăng ký kết hôn lưu động"
+          },
+          {
+            "ma": "2.000806",
+            "ten": "Thủ tục đăng ký kết hôn có yếu tố nước ngoài"
+          },
+          {
+            "ma": "2.000513",
+            "ten": "Thủ tục đăng ký lại kết hôn có yếu tố nước ngoài"
+          },
+          {
+            "ma": "1.000094",
+            "ten": "Thủ tục đăng ký kết hôn có yếu tố nước ngoài tại khu vực biên giới"
+          }
+        ],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 51,
+            "code": "1.000894",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "no_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "fec55656ea6643e9b02a86d5342f3913",
+        "flow": "source_dossier_overview",
+        "latency_ms": 43,
+        "routing": "exact_catalog_match",
+        "selected_codes": [
+          "1.000894"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "same_question_repeat",
+      "request": {
+        "question": "tôi muốn đăng ký kết hôn thì cần những gì?"
+      },
+      "http": 200,
+      "wall_s": 0.02,
+      "response": {
+        "answer": "Câu hỏi của bạn chưa nói rõ trường hợp, nên mình trả lời theo trường hợp thông thường (không kèm điều kiện đặc biệt): «Thủ tục đăng ký kết hôn».\n\nTóm tắt các mục hồ sơ trong dữ liệu nguồn (áp dụng tùy trường hợp):\nGiấy tờ phải xuất trình:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n- Giấy tờ có giá trị chứng minh thông tin về cư trú trong trường hợp cơ quan đăng ký hộ tịch không thể khai thác được thông tin về nơi cư trú của công dân theo các phương thức quy định tại khoản 2 Điều 14 Nghị định số 104/2022/NĐ-CP ngày 21/12/2022 của Chính phủ.\n- Trường hợp gửi hồ sơ qua hệ thống bưu chính thì phải gửi kèm theo bản sao có chứng thực các giấy tờ phải xuất trình nêu trên.\nThành phần hồ sơ:\n- Mẫu hộ tịch điện tử tương tác đăng ký kết hôn (do người yêu cầu cung cấp thông tin theo hướng dẫn trên Cổng dịch vụ công, nếu người có yêu cầu lựa chọn nộp hồ sơ theo hình thức trực tuyến)\n- Người có yêu cầu đăng ký kết hôn thực hiện việc nộp/xuất trình (theo hình thức trực tiếp) hoặc tải lên (theo hình thức trực tuyến) các giấy tờ sau:\n- Tờ khai đăng ký kết hôn theo mẫu, có đủ thông tin của hai bên nam, nữ.\nMở Xem chi tiết để đọc đầy đủ số bản, điều kiện, lưu ý và biểu mẫu trước khi chuẩn bị hồ sơ.\n\nNguồn: Thủ tục đăng ký kết hôn\n\nNếu trường hợp của bạn khác, bạn chọn một trường hợp dưới đây để mình trả lời đúng hơn:\n- Thủ tục đăng ký lại kết hôn — Cơ quan đại diện ngoại giao\n- Thủ tục đăng ký lại kết hôn — Ủy ban Nhân dân xã, phường, thị trấn.\n- Thủ tục đăng ký kết hôn lưu động\n- Thủ tục đăng ký kết hôn có yếu tố nước ngoài\n- Thủ tục đăng ký lại kết hôn có yếu tố nước ngoài\n- Thủ tục đăng ký kết hôn có yếu tố nước ngoài tại khu vực biên giới",
+        "source_codes": [
+          "1.000894"
+        ],
+        "answer_scope": "overview",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.000894",
+            "title": "Thủ tục đăng ký kết hôn",
+            "procedure_id": 51,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 17,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "source_dossier_overview",
+        "sources": [
+          {
+            "ma": "1.000894",
+            "ten": "Thủ tục đăng ký kết hôn"
+          }
+        ],
+        "forms": [],
+        "options": [
+          {
+            "ma": "2.000507",
+            "ten": "Thủ tục đăng ký lại kết hôn — Cơ quan đại diện ngoại giao"
+          },
+          {
+            "ma": "1.004746",
+            "ten": "Thủ tục đăng ký lại kết hôn — Ủy ban Nhân dân xã, phường, thị trấn."
+          },
+          {
+            "ma": "1.000593",
+            "ten": "Thủ tục đăng ký kết hôn lưu động"
+          },
+          {
+            "ma": "2.000806",
+            "ten": "Thủ tục đăng ký kết hôn có yếu tố nước ngoài"
+          },
+          {
+            "ma": "2.000513",
+            "ten": "Thủ tục đăng ký lại kết hôn có yếu tố nước ngoài"
+          },
+          {
+            "ma": "1.000094",
+            "ten": "Thủ tục đăng ký kết hôn có yếu tố nước ngoài tại khu vực biên giới"
+          }
+        ],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 51,
+            "code": "1.000894",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "no_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "0344dbb7f59b4fa88f651fbbe3369d28",
+        "flow": "source_dossier_overview",
+        "latency_ms": 17,
+        "routing": "exact_catalog_match",
+        "selected_codes": [
+          "1.000894"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "identity",
+      "request": {
+        "question": "Đăng ký kết hôn cần xuất trình giấy tờ tùy thân nào?"
+      },
+      "http": 200,
+      "wall_s": 0.019,
+      "response": {
+        "answer": "Câu hỏi của bạn chưa nói rõ trường hợp, nên mình trả lời theo trường hợp thông thường (không kèm điều kiện đặc biệt): «Thủ tục đăng ký kết hôn».\n\nGiấy tờ tùy thân và các trường hợp áp dụng theo nguồn:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n\nNguồn: Thủ tục đăng ký kết hôn\n\nNếu trường hợp của bạn khác, bạn chọn một trường hợp dưới đây để mình trả lời đúng hơn:\n- Thủ tục đăng ký lại kết hôn — Cơ quan đại diện ngoại giao\n- Thủ tục đăng ký lại kết hôn — Ủy ban Nhân dân xã, phường, thị trấn.\n- Thủ tục đăng ký kết hôn lưu động\n- Thủ tục đăng ký kết hôn có yếu tố nước ngoài\n- Thủ tục đăng ký lại kết hôn có yếu tố nước ngoài\n- Thủ tục đăng ký kết hôn có yếu tố nước ngoài tại khu vực biên giới",
+        "source_codes": [
+          "1.000894"
+        ],
+        "answer_scope": "focused",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.000894",
+            "title": "Thủ tục đăng ký kết hôn",
+            "procedure_id": 51,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 17,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "source_identity",
+        "sources": [
+          {
+            "ma": "1.000894",
+            "ten": "Thủ tục đăng ký kết hôn"
+          }
+        ],
+        "forms": [],
+        "options": [
+          {
+            "ma": "2.000507",
+            "ten": "Thủ tục đăng ký lại kết hôn — Cơ quan đại diện ngoại giao"
+          },
+          {
+            "ma": "1.004746",
+            "ten": "Thủ tục đăng ký lại kết hôn — Ủy ban Nhân dân xã, phường, thị trấn."
+          },
+          {
+            "ma": "1.000593",
+            "ten": "Thủ tục đăng ký kết hôn lưu động"
+          },
+          {
+            "ma": "2.000806",
+            "ten": "Thủ tục đăng ký kết hôn có yếu tố nước ngoài"
+          },
+          {
+            "ma": "2.000513",
+            "ten": "Thủ tục đăng ký lại kết hôn có yếu tố nước ngoài"
+          },
+          {
+            "ma": "1.000094",
+            "ten": "Thủ tục đăng ký kết hôn có yếu tố nước ngoài tại khu vực biên giới"
+          }
+        ],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 51,
+            "code": "1.000894",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "no_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "514a9e6a11214ced839175c6a5f2d80f",
+        "flow": "source_identity",
+        "latency_ms": 17,
+        "routing": "exact_catalog_match",
+        "selected_codes": [
+          "1.000894"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "conditions",
+      "request": {
+        "question": "Điều kiện đăng ký thường trú"
+      },
+      "http": 200,
+      "wall_s": 0.022,
+      "response": {
+        "answer": "Câu hỏi của bạn chưa nói rõ trường hợp, nên mình trả lời theo trường hợp thông thường (không kèm điều kiện đặc biệt): «Đăng ký thường trú».\n\nYêu cầu, điều kiện theo dữ liệu nguồn:\na) Đối với trường hợp “Đăng ký thường trú”\nNgười thực hiện thủ tục đã được thu thập, cập nhật thông tin công dân vào Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu về cư trú.\nb) Đối với trường hợp “Xóa đăng ký thường trú”\n- Trong thời hạn 01 ngày kể từ ngày nhận được quyết định hủy bỏ đăng ký thường trú của thủ trưởng cấp trên trực tiếp hoặc ngay sau khi ra quyết định hủy bỏ đăng ký thường trú đối với công dân, cơ quan đăng ký cư trú thực hiện việc xóa đăng ký thường trú đối với công dân và cập nhật việc xóa đăng ký thường trú vào Cơ sở dữ liệu về cư trú, Cơ sở dữ liệu quốc gia về dân cư.\n- Trong thời hạn 01 ngày làm việc kể từ ngày Cơ sở dữ liệu quốc gia về dân cư, cơ quan đăng ký cư trú tiếp nhận thông tin phản ánh về người thuộc trường hợp bị xóa đăng ký thường trú quy định tại điểm a, đ khoản 1 Điều 24 Luật Cư trú, cơ quan đăng ký cư trú có trách nhiệm kiểm tra, xác minh, thực hiện xóa đăng ký thường trú đối với công dân và cập nhật việc xóa đăng ký thường trú vào Cơ sở dữ liệu về cư trú, Cơ sở dữ liệu quốc gia về dân cư.\n- Trong thời hạn 07 ngày, kể từ ngày hộ gia đình có người thuộc diện xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú thì người thuộc diện xóa đăng ký thường trú hoặc đại diện hộ gia đình hoặc người đại diện theo pháp luật có trách nhiệm thực hiện thủ tục xóa đăng ký thường trú.\n- Trường hợp người thuộc diện xóa đăng ký thường trú theo quy định tại điểm b, d, e, g, h, i khoản 1 Điều 24 Luật Cư trú mà hộ gia đình chỉ có 01 người hoặc đại diện hộ gia đình hoặc người đại diện theo pháp luật không thực hiện thủ tục xóa đăng ký thường trú thì cơ quan đăng ký cư trú có trách nhiệm kiểm tra, xác minh, lập biên bản về việc công dân, đại diện hộ gia đình không thực hiện thủ tục xóa đăng ký thường trú và thực hiện xóa đăng ký thường trú đối với công dân.\n- Cơ quan, đơn vị quản lý người học tập, công tác, làm việc trong lực lượng vũ trang nhân dân có văn bản đề nghị cơ quan đăng ký cư trú trên địa bàn đóng quân xóa đăng ký thường trú đối với người thuộc đơn vị mình quản lý. Văn bản đề nghị cần nêu rõ họ, chữ đệm và tên khai sinh; ngày, tháng, năm sinh; số định danh cá nhân của người thuộc trường hợp xóa đăng ký thường trú; lý do đề nghị xóa đăng ký thường trú.\nc) Đối với trường hợp “Tách hộ”\nThành viên hộ gia đình được tách hộ để đăng ký thường trú tại cùng một nơi thường trú phải có năng lực hành vi dân sự đầy đủ; trường hợp có nhiều thành viên cùng đăng ký tách hộ để lập thành một hộ gia đình mới thì trong số các thành viên đó có ít nhất một người có năng lực hành vi dân sự đầy đủ.\nd) Đối với trường hợp “Điều chỉnh thông tin về cư trú trong Cơ sở dữ liệu về cư trú”\nKhông.\n\nNguồn: Đăng ký thường trú\n\nNếu trường hợp của bạn khác, bạn chọn một trường hợp dưới đây để mình trả lời đúng hơn:\n- Khai báo thông tin về cư trú đối với người chưa đủ điều kiện đăng ký thường trú, đăng ký tạm trú\n- Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp quyền sở hữu nhà ở, quyền sử dụng đất ở, không thuộc địa điểm không được đăng ký thường trú mới",
+        "source_codes": [
+          "1.116788"
+        ],
+        "answer_scope": "focused",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.116788",
+            "title": "Đăng ký thường trú",
+            "procedure_id": 60,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 19,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "source_conditions",
+        "sources": [
+          {
+            "ma": "1.116788",
+            "ten": "Đăng ký thường trú"
+          }
+        ],
+        "forms": [],
+        "options": [
+          {
+            "ma": "1.010040",
+            "ten": "Khai báo thông tin về cư trú đối với người chưa đủ điều kiện đăng ký thường trú, đăng ký tạm trú"
+          },
+          {
+            "ma": "1.013314",
+            "ten": "Xác nhận về điều kiện diện tích bình quân nhà ở để đăng ký thường trú vào chỗ ở do thuê, mượn, ở nhờ; nhà ở, đất ở không có tranh chấp quyền sở hữu nhà ở, quyền sử dụng đất ở, không thuộc địa điểm không được đăng ký thường trú mới"
+          }
+        ],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 60,
+            "code": "1.116788",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "no_generation": true,
+        "full_conditions": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "55aaf0c871904862bc9781e97a09ef6e",
+        "flow": "source_conditions",
+        "latency_ms": 19,
+        "routing": "exact_catalog_match",
+        "selected_codes": [
+          "1.116788"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "followup",
+      "request": {
+        "question": "Còn giấy tờ tùy thân thì sao?",
+        "history": [
+          {
+            "role": "user",
+            "content": "Đăng ký kết hôn cần giấy tờ gì?"
+          },
+          {
+            "role": "assistant",
+            "content": "Xem hồ sơ theo thủ tục.",
+            "sources": [
+              "1.000894"
+            ]
+          }
+        ]
+      },
+      "http": 200,
+      "wall_s": 0.02,
+      "response": {
+        "answer": "Giấy tờ tùy thân và các trường hợp áp dụng theo nguồn:\n- Hộ chiếu/Thẻ căn cước công dân/Thẻ căn cước/Căn cước điện tử/Giấy chứng nhận căn cước hoặc các giấy tờ khác có dán ảnh và thông tin cá nhân do cơ quan có thẩm quyền cấp, còn giá trị sử dụng (sau đây gọi tắt là giấy tờ tùy thân) để chứng minh về nhân thân khi làm thủ tục trực tiếp tại cơ quan đăng ký hộ tịch.\n- Trường hợp giấy tờ tùy thân sử dụng là: Hộ chiếu, Thẻ căn cước, Căn cước công dân, Giấy chứng nhận căn cước thì người có yêu cầu đăng ký hộ tịch chỉ cần cung cấp thông tin số định danh cá nhân hoặc thông tin về giấy tờ (số, ngày/tháng/năm cấp), cơ quan đăng ký hộ tịch có trách nhiệm tra cứu thông tin thông qua kết nối với Cơ sở dữ liệu hộ tịch điện tử, Cơ sở dữ liệu quốc gia về dân cư hoặc cơ sở dữ liệu khác có liên quan để đối chiếu, khai thác dữ liệu.\n- Trường hợp không khai thác được thông tin hoặc thông tin khai thác được không đầy đủ, không chính xác thì cơ quan đăng ký hộ tịch yêu cầu người đi đăng ký hộ tịch xuất trình bản chính giấy tờ để chứng minh, đồng thời đề nghị người đi đăng ký hộ tịch cập nhật, điều chỉnh thông tin trong các cơ sở dữ liệu theo quy định của pháp luật.\n- Trường hợp các thông tin cá nhân trong các giấy tờ này đã có trong Cơ sở dữ liệu quốc gia về dân cư, Cơ sở dữ liệu hộ tịch điện tử, được hệ thống điền tự động thì không phải tải lên (theo hình thức trực tuyến)\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "source_codes": [
+          "1.000894"
+        ],
+        "answer_scope": "focused",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.000894",
+            "title": "Thủ tục đăng ký kết hôn",
+            "procedure_id": 51,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 16,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "source_identity",
+        "sources": [
+          {
+            "ma": "1.000894",
+            "ten": "Thủ tục đăng ký kết hôn"
+          }
+        ],
+        "forms": [],
+        "options": [],
+        "related": [],
+        "followup": true,
+        "chosen": true,
+        "pinned": true,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 51,
+            "code": "1.000894",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "no_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "e2314eea047a4e468fdc5c85a6484e01",
+        "flow": "source_identity",
+        "latency_ms": 16,
+        "selected_codes": [
+          "1.000894"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "excluded",
+      "request": {
+        "question": "Cần giấy tờ gì?",
+        "procedure_id": "NOT-PUBLISHED"
+      },
+      "http": 200,
+      "wall_s": 0.002,
+      "response": {
+        "answer": "Thủ tục được chọn chưa có trong nguồn đang áp dụng hoặc chưa đồng bộ đúng phiên bản. Hãy mở lại thủ tục sau khi cập nhật RAG.",
+        "source_codes": [],
+        "answer_scope": "focused",
+        "details_hint": null,
+        "procedure_refs": [],
+        "how": "gate",
+        "latency_ms": 0,
+        "model": "tthc-v3:q8",
+        "status": "no_info",
+        "flow": "excluded",
+        "sources": [],
+        "forms": [],
+        "options": [],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": null,
+        "source_versions": []
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "no_generation": true,
+        "excluded": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "fe1f9771c9c7476093676421d5ef231a",
+        "flow": "excluded",
+        "latency_ms": 0,
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "form_retrieval_cold",
+      "request": {
+        "question": "Cho tôi xin mẫu khai sinh"
+      },
+      "http": 200,
+      "wall_s": 53.36,
+      "response": {
+        "answer": "Bạn muốn lấy biểu mẫu cho thủ tục nào? Bạn cho mình tên thủ tục nhé.",
+        "source_codes": [],
+        "answer_scope": "focused",
+        "details_hint": null,
+        "procedure_refs": [],
+        "how": "gate",
+        "latency_ms": 53358,
+        "model": "tthc-v3:q8",
+        "status": "need_choice",
+        "flow": "form_ask",
+        "sources": [],
+        "forms": [],
+        "options": [],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": null,
+        "source_versions": []
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "no_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "f7e499acaacf44289ce3d57a8c5f8367",
+        "flow": "form_ask",
+        "latency_ms": 53358,
+        "retrieval": [
+          {
+            "query": "Cho tôi xin mẫu khai sinh",
+            "latency_ms": 53351,
+            "candidates": [
+              {
+                "code": "1.001193",
+                "score": 0.8308654427528381
+              },
+              {
+                "code": "1.004772",
+                "score": 0.7085922360420227
+              },
+              {
+                "code": "1.000893",
+                "score": 0.7018935680389404
+              },
+              {
+                "code": "2.000528",
+                "score": 0.6082627177238464
+              },
+              {
+                "code": "2.000522",
+                "score": 0.6135194897651672
+              },
+              {
+                "code": "1.001020",
+                "score": 0.5855712890625
+              },
+              {
+                "code": "1.004884",
+                "score": 0.5431742072105408
+              },
+              {
+                "code": "1.003583",
+                "score": 0.503827691078186
+              },
+              {
+                "code": "1.005141",
+                "score": 0.07837148755788803
+              },
+              {
+                "code": "2.002038",
+                "score": 0.05099646374583244
+              },
+              {
+                "code": "2.002039",
+                "score": 0.04950600489974022
+              },
+              {
+                "code": "2.000785",
+                "score": 0.037558238953351974
+              },
+              {
+                "code": "1.004757",
+                "score": 0.015682406723499298
+              },
+              {
+                "code": "2.002797",
+                "score": 0.008982843719422817
+              },
+              {
+                "code": "2.002036",
+                "score": 0.008397565223276615
+              },
+              {
+                "code": "1.001730",
+                "score": 0.003946283832192421
+              }
+            ],
+            "cache_hit": false,
+            "embedding_ms": 1423,
+            "dense_ms": 1,
+            "bm25_ms": 220,
+            "rerank_ms": 51705
+          }
+        ],
+        "selected_codes": [],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "form_retrieval_cached",
+      "request": {
+        "question": "Cho tôi xin mẫu khai sinh"
+      },
+      "http": 200,
+      "wall_s": 0.011,
+      "response": {
+        "answer": "Bạn muốn lấy biểu mẫu cho thủ tục nào? Bạn cho mình tên thủ tục nhé.",
+        "source_codes": [],
+        "answer_scope": "focused",
+        "details_hint": null,
+        "procedure_refs": [],
+        "how": "gate",
+        "latency_ms": 8,
+        "model": "tthc-v3:q8",
+        "status": "need_choice",
+        "flow": "form_ask",
+        "sources": [],
+        "forms": [],
+        "options": [],
+        "related": [],
+        "followup": false,
+        "chosen": false,
+        "pinned": false,
+        "top_score": null,
+        "source_versions": []
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "no_generation": true,
+        "cache_hit": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "a3a146c8ad204c1fb2a74580b640c00e",
+        "flow": "form_ask",
+        "latency_ms": 8,
+        "retrieval": [
+          {
+            "query": "Cho tôi xin mẫu khai sinh",
+            "latency_ms": 0,
+            "candidates": [
+              {
+                "code": "1.001193",
+                "score": 0.8308654427528381
+              },
+              {
+                "code": "1.004772",
+                "score": 0.7085922360420227
+              },
+              {
+                "code": "1.000893",
+                "score": 0.7018935680389404
+              },
+              {
+                "code": "2.000528",
+                "score": 0.6082627177238464
+              },
+              {
+                "code": "2.000522",
+                "score": 0.6135194897651672
+              },
+              {
+                "code": "1.001020",
+                "score": 0.5855712890625
+              },
+              {
+                "code": "1.004884",
+                "score": 0.5431742072105408
+              },
+              {
+                "code": "1.003583",
+                "score": 0.503827691078186
+              },
+              {
+                "code": "1.005141",
+                "score": 0.07837148755788803
+              },
+              {
+                "code": "2.002038",
+                "score": 0.05099646374583244
+              },
+              {
+                "code": "2.002039",
+                "score": 0.04950600489974022
+              },
+              {
+                "code": "2.000785",
+                "score": 0.037558238953351974
+              },
+              {
+                "code": "1.004757",
+                "score": 0.015682406723499298
+              },
+              {
+                "code": "2.002797",
+                "score": 0.008982843719422817
+              },
+              {
+                "code": "2.002036",
+                "score": 0.008397565223276615
+              },
+              {
+                "code": "1.001730",
+                "score": 0.003946283832192421
+              }
+            ],
+            "cache_hit": true
+          }
+        ],
+        "selected_codes": [],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "model_result",
+      "request": {
+        "question": "Kết quả của thủ tục đăng ký kết hôn là gì?",
+        "procedure_id": "1.000894"
+      },
+      "http": 200,
+      "wall_s": 21.49,
+      "response": {
+        "answer": "Kết quả: Giấy chứng nhận kết hôn\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "source_codes": [
+          "1.000894"
+        ],
+        "answer_scope": "focused",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.000894",
+            "title": "Thủ tục đăng ký kết hôn",
+            "procedure_id": 51,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 21485,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "answered",
+        "sources": [
+          {
+            "ma": "1.000894",
+            "ten": "Thủ tục đăng ký kết hôn"
+          }
+        ],
+        "forms": [],
+        "options": [],
+        "related": [],
+        "followup": false,
+        "chosen": true,
+        "pinned": false,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 51,
+            "code": "1.000894",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "complete_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "41d34b9c3025438d9ced9d78fb20e15b",
+        "flow": "answered",
+        "latency_ms": 21485,
+        "prompt_meta": {
+          "input_tokens": 540,
+          "trace": [
+            {
+              "pid": "1.000894",
+              "focus": [
+                "result"
+              ],
+              "omitted_sections": []
+            }
+          ],
+          "version": "tthc-v3.2",
+          "focus": [
+            {
+              "pid": "1.000894",
+              "phase": "result"
+            }
+          ]
+        },
+        "generation": [
+          {
+            "done_reason": "stop",
+            "prompt_eval_count": 540,
+            "eval_count": 18,
+            "num_ctx": 2048,
+            "num_predict": 900,
+            "total_s": 21.446,
+            "load_s": 6.344,
+            "prompt_eval_s": 11.354,
+            "eval_s": 3.738
+          }
+        ],
+        "generation_context": {
+          "input_tokens": 540,
+          "required_with_reserve": 1568,
+          "num_ctx": 2048
+        },
+        "selected_codes": [
+          "1.000894"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    },
+    {
+      "name": "model_fee_modes",
+      "request": {
+        "question": "Lệ phí và hình thức nộp của thủ tục đăng ký kết hôn là gì?",
+        "procedure_id": "1.000894"
+      },
+      "http": 200,
+      "wall_s": 62.364,
+      "response": {
+        "answer": "Thông tin lệ phí và hình thức nộp:\n- Nộp trực tuyến: miễn phí; ghi chú: Miễn lệ phí. Phí cấp bản sao Trích lục kết hôn (nếu có yêu cầu) thực hiện theo quy định tại Thông tư số 281/2016/TT-BTC ngày 14/11/2016 của Bộ Tài chính.\n- Nộp qua bưu chính: miễn phí; ghi chú: (Miễn lệ phí. Phí cấp bản sao Trích lục kết hôn (nếu có yêu cầu) thực hiện theo quy định tại Thông tư số 281/2016/TT-BTC ngày 14/11/2016 của Bộ Tài chính.)\n- Nộp trực tiếp: miễn phí; ghi chú: Miễn lệ phí. Phí cấp bản sao Trích lục kết hôn (nếu có yêu cầu) thực hiện theo quy định tại Thông tư số 281/2016/TT-BTC ngày 14/11/2016 của Bộ Tài chính.\n\nNguồn: Thủ tục đăng ký kết hôn",
+        "source_codes": [
+          "1.000894"
+        ],
+        "answer_scope": "focused",
+        "details_hint": "Mở Xem chi tiết để xem nội dung đầy đủ từ database.",
+        "procedure_refs": [
+          {
+            "code": "1.000894",
+            "title": "Thủ tục đăng ký kết hôn",
+            "procedure_id": 51,
+            "version": 2
+          }
+        ],
+        "how": "answered",
+        "latency_ms": 62359,
+        "model": "tthc-v3:q8",
+        "status": "answered",
+        "flow": "answered",
+        "sources": [
+          {
+            "ma": "1.000894",
+            "ten": "Thủ tục đăng ký kết hôn"
+          }
+        ],
+        "forms": [],
+        "options": [],
+        "related": [],
+        "followup": false,
+        "chosen": true,
+        "pinned": false,
+        "top_score": 1.0,
+        "source_versions": [
+          {
+            "procedure_id": 51,
+            "code": "1.000894",
+            "version": 2
+          }
+        ]
+      },
+      "checks": {
+        "http_200": true,
+        "no_forbidden_text": true,
+        "required_text": true,
+        "source": true,
+        "complete_generation": true
+      },
+      "passed": true,
+      "trace": {
+        "request_id": "9d8d0cb4d5b54cf1baa802645be053d8",
+        "flow": "answered",
+        "latency_ms": 62360,
+        "prompt_meta": {
+          "input_tokens": 811,
+          "trace": [
+            {
+              "pid": "1.000894",
+              "focus": [
+                "fees",
+                "modes"
+              ],
+              "omitted_sections": [
+                "Trình tự thực hiện",
+                "Thành phần hồ sơ"
+              ]
+            }
+          ],
+          "version": "tthc-v3.2",
+          "focus": []
+        },
+        "generation": [
+          {
+            "done_reason": "stop",
+            "prompt_eval_count": 811,
+            "eval_count": 235,
+            "num_ctx": 2048,
+            "num_predict": 900,
+            "total_s": 62.347,
+            "load_s": 0.002,
+            "prompt_eval_s": 7.752,
+            "eval_s": 54.584
+          }
+        ],
+        "generation_context": {
+          "input_tokens": 811,
+          "required_with_reserve": 1839,
+          "num_ctx": 2048
+        },
+        "selected_codes": [
+          "1.000894"
+        ],
+        "catalog_scope": {
+          "count": 198,
+          "digest": "4efb2e5ad50162cb3a70c1e78fa2394e759cd551222eb8a0c984550d26137a46"
+        }
+      }
+    }
+  ],
+  "memory_samples": [
+    {
+      "at": 1796568014.9973984,
+      "available_kib": 7765952,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568016.9978333,
+      "available_kib": 7534160,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568018.9982874,
+      "available_kib": 7719808,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568020.9987197,
+      "available_kib": 7731324,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568022.9991357,
+      "available_kib": 7778036,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568024.9995346,
+      "available_kib": 7737600,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568026.999844,
+      "available_kib": 7827952,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568029.0001903,
+      "available_kib": 7832872,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568031.00059,
+      "available_kib": 7664696,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568033.0012617,
+      "available_kib": 7607860,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568035.0016787,
+      "available_kib": 7560420,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568037.0023158,
+      "available_kib": 7451344,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568039.002743,
+      "available_kib": 7703104,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568041.0031726,
+      "available_kib": 7645868,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568043.0035853,
+      "available_kib": 7640172,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568045.0040376,
+      "available_kib": 7418900,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568047.0044332,
+      "available_kib": 7603120,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568049.0048716,
+      "available_kib": 7667932,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568051.0053003,
+      "available_kib": 7647000,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568053.0060198,
+      "available_kib": 7531640,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568055.006394,
+      "available_kib": 7468064,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568057.0067754,
+      "available_kib": 7439096,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568059.0071447,
+      "available_kib": 7305172,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568061.007459,
+      "available_kib": 7358520,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568063.007784,
+      "available_kib": 7363988,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568065.0081406,
+      "available_kib": 7407568,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568067.0084753,
+      "available_kib": 7391036,
+      "swap_used_kib": 0
+    },
+    {
+      "at": 1796568069.008803,
+      "available_kib": 6017096,
+      "swap_used_kib": 620
+    },
+    {
+      "at": 1796568071.011446,
+      "available_kib": 4282592,
+      "swap_used_kib": 5688
+    },
+    {
+      "at": 1796568073.0175388,
+      "available_kib": 3439712,
+      "swap_used_kib": 121376
+    },
+    {
+      "at": 1796568075.0180633,
+      "available_kib": 3363444,
+      "swap_used_kib": 121376
+    },
+    {
+      "at": 1796568077.0185452,
+      "available_kib": 3361480,
+      "swap_used_kib": 121376
+    },
+    {
+      "at": 1796568079.019027,
+      "available_kib": 3438580,
+      "swap_used_kib": 124504
+    },
+    {
+      "at": 1796568081.0208426,
+      "available_kib": 3435284,
+      "swap_used_kib": 124504
+    },
+    {
+      "at": 1796568083.021455,
+      "available_kib": 3378572,
+      "swap_used_kib": 124504
+    },
+    {
+      "at": 1796568085.0234575,
+      "available_kib": 3343868,
+      "swap_used_kib": 124504
+    },
+    {
+      "at": 1796568087.0251045,
+      "available_kib": 3366948,
+      "swap_used_kib": 124504
+    },
+    {
+      "at": 1796568158.2325382,
+      "available_kib": 3504580,
+      "swap_used_kib": 147408
+    },
+    {
+      "at": 1796568160.2331543,
+      "available_kib": 3646768,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568162.2336178,
+      "available_kib": 3655992,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568164.2342143,
+      "available_kib": 3632800,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568166.2353504,
+      "available_kib": 3631892,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568168.2378688,
+      "available_kib": 3641940,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568170.2392802,
+      "available_kib": 3634072,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568172.2404747,
+      "available_kib": 3636524,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568174.241476,
+      "available_kib": 3630828,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568176.242635,
+      "available_kib": 3686284,
+      "swap_used_kib": 147444
+    },
+    {
+      "at": 1796568178.2444131,
+      "available_kib": 3631488,
+      "swap_used_kib": 147440
+    },
+    {
+      "at": 1796568180.2448485,
+      "available_kib": 3617160,
+      "swap_used_kib": 147440
+    },
+    {
+      "at": 1796568182.2463865,
+      "available_kib": 3586220,
+      "swap_used_kib": 147440
+    },
+    {
+      "at": 1796568184.2469287,
+      "available_kib": 3544128,
+      "swap_used_kib": 147440
+    },
+    {
+      "at": 1796568186.2479901,
+      "available_kib": 3528832,
+      "swap_used_kib": 147440
+    },
+    {
+      "at": 1796568188.2493117,
+      "available_kib": 3503744,
+      "swap_used_kib": 147440
+    },
+    {
+      "at": 1796568190.2510517,
+      "available_kib": 3502640,
+      "swap_used_kib": 147436
+    },
+    {
+      "at": 1796568192.252118,
+      "available_kib": 3315912,
+      "swap_used_kib": 147436
+    },
+    {
+      "at": 1796568194.2530465,
+      "available_kib": 3286388,
+      "swap_used_kib": 147436
+    },
+    {
+      "at": 1796568196.2540023,
+      "available_kib": 3238172,
+      "swap_used_kib": 147420
+    },
+    {
+      "at": 1796568198.254796,
+      "available_kib": 3157776,
+      "swap_used_kib": 147420
+    },
+    {
+      "at": 1796568200.2554991,
+      "available_kib": 3201508,
+      "swap_used_kib": 147420
+    },
+    {
+      "at": 1796568202.2568164,
+      "available_kib": 3200180,
+      "swap_used_kib": 147420
+    },
+    {
+      "at": 1796568204.258479,
+      "available_kib": 3205368,
+      "swap_used_kib": 147420
+    },
+    {
+      "at": 1796568206.2595348,
+      "available_kib": 3211060,
+      "swap_used_kib": 147420
+    },
+    {
+      "at": 1796568208.2609005,
+      "available_kib": 3199312,
+      "swap_used_kib": 147408
+    },
+    {
+      "at": 1796568210.2623258,
+      "available_kib": 3359840,
+      "swap_used_kib": 147408
+    },
+    {
+      "at": 1796568212.2652137,
+      "available_kib": 3356468,
+      "swap_used_kib": 147408
+    },
+    {
+      "at": 1796568214.2660985,
+      "available_kib": 3399708,
+      "swap_used_kib": 147408
+    },
+    {
+      "at": 1796568216.2673976,
+      "available_kib": 3432196,
+      "swap_used_kib": 147408
+    },
+    {
+      "at": 1796568218.268504,
+      "available_kib": 3433188,
+      "swap_used_kib": 147408
+    }
+  ],
+  "health": {
+    "success": true,
+    "message": "AI Service is healthy",
+    "data": {
+      "status": "UP",
+      "rag_enabled": true,
+      "procedures": 198,
+      "tau": 0.8602992594242096,
+      "prompt_version": "tthc-v3.2",
+      "model": "tthc-v3:q8",
+      "ollama": true,
+      "model_available": true,
+      "service": "dvc-guide-ai-service",
+      "version": "0.1.0",
+      "ollama_configured": true
+    }
+  },
+  "memory_final": {
+    "available_kib": 3498280,
+    "swap_used_kib": 147408
+  },
+  "tests": {
+    "ai_service": 70,
+    "backend": {
+      "tests": 66,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "admin_build": "passed",
+    "admin_helper_files": 2
+  },
+  "isolated_sync_checks": {
+    "isolated": true,
+    "checks": [
+      "Old authorized version cannot read updated source",
+      "Updated condition returned verbatim at current version",
+      "Retired source cannot be returned from old scope or cache"
+    ],
+    "passed": true
+  },
+  "limitations": [
+    "Small regression set; not a general accuracy estimate",
+    "Two real generation calls; no load/concurrency benchmark",
+    "Memory readings depend on other applications",
+    "Cold retrieval remains slow; cached example requests a form and returns a clarification"
+  ],
+  "data_sha256": "46405fb015c713e583cebffab9a34b264f54c23ff2886b1687ba27c51a48ef44",
+  "final_code_sha256": {
+    "ai-service/app/services/routing.py": "bba81139db6b8fb4da394fb38a8c249bc1baa569685e5934f44602b6be80ebfb",
+    "ai-service/app/services/rag_service.py": "565827167bb0f61f22d110cdcd7dc0a4d10472943a1613f3e28ab86be332447f",
+    "ai-service/app/services/retrieval.py": "aef4f01602d77348bcc7ae3d825a6c98155d86092c1153f5f10aad5d9ed2d17a",
+    "ai-service/app/services/source_answers.py": "9dc43b7d454b0e30284eda01bddd0a652d278056578bbc75065963889a55ec62",
+    "ai-service/app/integrations/ollama/client.py": "ef22bd91a3f9825317524f03feea8c1a3f2cd1fb57c3b076a4bb06129687a037"
+  }
+}
