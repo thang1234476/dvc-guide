@@ -1,0 +1,4 @@
+SET NAMES utf8mb4;
+ALTER TABLE co_quan
+  ADD COLUMN ai_thu_luc DATETIME NULL,
+  ADD COLUMN ai_nguon_url VARCHAR(500) NULL;

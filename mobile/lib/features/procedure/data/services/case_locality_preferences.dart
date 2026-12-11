@@ -11,16 +11,23 @@ class CaseLocalityPreferences {
   int? resolve({
     required String? userId,
     required String caseId,
-    required Set<int> validIds,
+    Set<int>? validIds,
     int? profileLocalityId,
   }) {
     final key = _key(userId, caseId);
     if (prefs.containsKey(key)) {
       final saved = prefs.getInt(key);
       if (saved == 0) return null; // Explicitly cleared for this dossier.
-      if (validIds.contains(saved)) return saved;
+      if (saved != null && saved > 0 && (validIds == null || validIds.contains(saved))) {
+        return saved;
+      }
     }
-    return validIds.contains(profileLocalityId) ? profileLocalityId : null;
+    if (profileLocalityId != null &&
+        profileLocalityId > 0 &&
+        (validIds == null || validIds.contains(profileLocalityId))) {
+      return profileLocalityId;
+    }
+    return null;
   }
 
   Future<void> save(String? userId, String caseId, int? localityId) async {

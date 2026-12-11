@@ -1,0 +1,245 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": [
+        {
+            "id": 33,
+            "code": "92",
+            "name": "Thành phố Cần Thơ",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 21,
+            "code": "48",
+            "name": "Thành phố Đà Nẵng",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 13,
+            "code": "31",
+            "name": "Thành phố Hải Phòng",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 1,
+            "code": "01",
+            "name": "Thành phố Hà Nội",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 28,
+            "code": "79",
+            "name": "Thành phố Hồ Chí Minh",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 20,
+            "code": "46",
+            "name": "Thành phố Huế",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 32,
+            "code": "91",
+            "name": "Tỉnh An Giang",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 11,
+            "code": "24",
+            "name": "Tỉnh Bắc Ninh",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 34,
+            "code": "96",
+            "name": "Tỉnh Cà Mau",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 2,
+            "code": "04",
+            "name": "Tỉnh Cao Bằng",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 25,
+            "code": "66",
+            "name": "Tỉnh Đắk Lắk",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 4,
+            "code": "11",
+            "name": "Tỉnh Điện Biên",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 27,
+            "code": "75",
+            "name": "Tỉnh Đồng Nai",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 30,
+            "code": "82",
+            "name": "Tỉnh Đồng Tháp",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 23,
+            "code": "52",
+            "name": "Tỉnh Gia Lai",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 18,
+            "code": "42",
+            "name": "Tỉnh Hà Tĩnh",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 14,
+            "code": "33",
+            "name": "Tỉnh Hưng Yên",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 24,
+            "code": "56",
+            "name": "Tỉnh Khánh Hòa",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 5,
+            "code": "12",
+            "name": "Tỉnh Lai Châu",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 9,
+            "code": "20",
+            "name": "Tỉnh Lạng Sơn",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 7,
+            "code": "15",
+            "name": "Tỉnh Lào Cai",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 26,
+            "code": "68",
+            "name": "Tỉnh Lâm Đồng",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 17,
+            "code": "40",
+            "name": "Tỉnh Nghệ An",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 15,
+            "code": "37",
+            "name": "Tỉnh Ninh Bình",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 12,
+            "code": "25",
+            "name": "Tỉnh Phú Thọ",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 22,
+            "code": "51",
+            "name": "Tỉnh Quảng Ngãi",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 10,
+            "code": "22",
+            "name": "Tỉnh Quảng Ninh",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 19,
+            "code": "44",
+            "name": "Tỉnh Quảng Trị",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 6,
+            "code": "14",
+            "name": "Tỉnh Sơn La",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 29,
+            "code": "80",
+            "name": "Tỉnh Tây Ninh",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 8,
+            "code": "19",
+            "name": "Tỉnh Thái Nguyên",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 16,
+            "code": "38",
+            "name": "Tỉnh Thanh Hóa",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 3,
+            "code": "08",
+            "name": "Tỉnh Tuyên Quang",
+            "level": "tinh",
+            "parentId": null
+        },
+        {
+            "id": 31,
+            "code": "86",
+            "name": "Tỉnh Vĩnh Long",
+            "level": "tinh",
+            "parentId": null
+        }
+    ],
+    "timestamp": "2026-12-09T16:11:42.397147845Z"
+}

@@ -5,20 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/theme_provider.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/utils/auth_validators.dart';
-import '../../data/repositories/auth_repository_provider.dart';
+import '../../../catalog/data/models/locality_model.dart';
+import '../../../catalog/presentation/providers/locality_providers.dart';
 import '../../domain/exceptions/auth_exception.dart';
-import '../../domain/models/dia_phuong.dart';
 import '../../../../shared/widgets/dia_phuong_picker_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../viewmodels/auth_controller.dart';
 import '../viewmodels/auth_state.dart';
 import '../../../../app/theme/app_colors.dart';
-
-final diaPhuongListProvider = FutureProvider<List<DiaPhuong>>((ref) {
-  final repo = ref.watch(authRepositoryProvider);
-  return repo.getDiaPhuongList();
-});
 
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
@@ -62,13 +58,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     super.dispose();
   }
 
-  void _syncUserToForm(AuthState authState) {
-    if (authState.user != null) {
+  void _syncUserToForm(AuthState? prev, AuthState next) {
+    if (next.user != null) {
       if (!_isSavingProfile &&
-          _nameController.text != (authState.user!.tenHienThi ?? '')) {
-        _nameController.text = authState.user!.tenHienThi ?? '';
+          _nameController.text != (next.user!.tenHienThi ?? '')) {
+        _nameController.text = next.user!.tenHienThi ?? '';
       }
-      _selectedDiaPhuongId = authState.user!.diaPhuongId;
+      if (prev?.user?.diaPhuongId != next.user!.diaPhuongId) {
+        _selectedDiaPhuongId = next.user!.diaPhuongId;
+      }
     }
   }
 
@@ -170,21 +168,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     }
   }
 
-  void _showSelectDiaPhuongSheet(List<DiaPhuong> list) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (sheetContext) {
-        return _SelectDiaPhuongSheet(
-          list: list,
-          selectedId: _selectedDiaPhuongId,
-          onSelected: (id) {
-            setState(() => _selectedDiaPhuongId = id);
-          },
-        );
+  void _showSelectDiaPhuongSheet(int? initialProvinceId) {
+    _SelectDiaPhuongSheet.show(
+      context,
+      selectedId: _selectedDiaPhuongId,
+      initialProvinceId: initialProvinceId,
+      onSelected: (selection) {
+        setState(() => _selectedDiaPhuongId = selection?.id);
       },
     );
   }
@@ -224,23 +214,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final theme = Theme.of(context);
     final authState = ref.watch(authControllerProvider);
     final currentThemeMode = ref.watch(themeModeProvider);
-    final diaPhuongAsync = ref.watch(diaPhuongListProvider);
+    final provincesAsync = ref.watch(provincesProvider);
+    final resolvedLocalityAsync = ref.watch(
+      resolvedLocalityProvider(_selectedDiaPhuongId),
+    );
 
     // Sync state when loaded
     ref.listen<AuthState>(authControllerProvider, (prev, next) {
-      _syncUserToForm(next);
+      _syncUserToForm(prev, next);
     });
-
-    final diaPhuongList = diaPhuongAsync.valueOrNull ?? [];
-    DiaPhuong? currentDiaPhuong;
-    if (_selectedDiaPhuongId != null) {
-      for (final dp in diaPhuongList) {
-        if (dp.id == _selectedDiaPhuongId) {
-          currentDiaPhuong = dp;
-          break;
-        }
-      }
-    }
 
     // Web + màn hình rộng + đã đăng nhập: bố cục 2 cột. Điện thoại luôn dùng bố cục cũ.
     final isWideWeb = kIsWeb && MediaQuery.of(context).size.width >= 900;
@@ -256,8 +238,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   context,
                   theme,
                   authState.user!,
-                  currentDiaPhuong,
-                  diaPhuongList,
+                  provincesAsync,
+                  resolvedLocalityAsync,
                   currentThemeMode,
                 )
               : Column(
@@ -274,8 +256,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 _buildEditProfileSection(
                   context,
                   theme,
-                  currentDiaPhuong,
-                  diaPhuongList,
+                  provincesAsync,
+                  resolvedLocalityAsync,
                 ),
                 const SizedBox(height: 12),
                 _buildChangePasswordSection(context, theme),
@@ -328,8 +310,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     BuildContext context,
     ThemeData theme,
     dynamic user,
-    DiaPhuong? currentDiaPhuong,
-    List<DiaPhuong> diaPhuongList,
+    AsyncValue<List<Locality>> provincesAsync,
+    AsyncValue<ResolvedLocality?> resolvedLocalityAsync,
     ThemeMode currentThemeMode,
   ) {
     return Align(
@@ -351,8 +333,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       _buildEditProfileSection(
                         context,
                         theme,
-                        currentDiaPhuong,
-                        diaPhuongList,
+                        provincesAsync,
+                        resolvedLocalityAsync,
                       ),
                       const SizedBox(height: 12),
                       _buildThemeSection(
@@ -573,9 +555,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Widget _buildEditProfileSection(
     BuildContext context,
     ThemeData theme,
-    DiaPhuong? currentDiaPhuong,
-    List<DiaPhuong> diaPhuongList,
+    AsyncValue<List<Locality>> provincesAsync,
+    AsyncValue<ResolvedLocality?> resolvedLocalityAsync,
   ) {
+    final isLocalityLoading =
+        (provincesAsync.isLoading && !provincesAsync.hasValue) ||
+        (resolvedLocalityAsync.isLoading && !resolvedLocalityAsync.hasValue);
+    final localityError = resolvedLocalityAsync.hasError
+        ? resolvedLocalityAsync.error
+        : (provincesAsync.hasError && !provincesAsync.hasValue
+            ? provincesAsync.error
+            : null);
+    final resolved = resolvedLocalityAsync.valueOrNull;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -612,7 +604,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             // Location Picker
             InkWell(
               key: const ValueKey('profile_location_picker'),
-              onTap: () => _showSelectDiaPhuongSheet(diaPhuongList),
+              onTap: () => _showSelectDiaPhuongSheet(resolved?.provinceId),
               borderRadius: BorderRadius.circular(8),
               child: InputDecorator(
                 decoration: const InputDecoration(
@@ -621,18 +613,76 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   prefixIcon: Icon(Icons.location_on_outlined),
                   suffixIcon: Icon(Icons.arrow_drop_down),
                 ),
-                child: Text(
-                  currentDiaPhuong != null
-                      ? currentDiaPhuong.ten
-                      : AppStrings.locationNotSelected,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: currentDiaPhuong != null
-                        ? theme.colorScheme.onSurface
-                        : theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                child: isLocalityLoading
+                    ? Row(
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              AppStrings.loadingLocations,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(
+                        resolved != null
+                            ? resolved.label
+                            : (localityError != null
+                                ? AppStrings.errorOccurred
+                                : AppStrings.locationNotSelected),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: resolved != null
+                              ? theme.colorScheme.onSurface
+                              : (localityError != null
+                                  ? theme.colorScheme.error
+                                  : theme.colorScheme.onSurfaceVariant),
+                        ),
+                      ),
               ),
             ),
+            if (localityError != null) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      localityError is AppException
+                          ? localityError.message
+                          : localityError.toString(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    key: const ValueKey('profile_locality_retry_button'),
+                    onPressed: () =>
+                        ref.read(provincesProvider.notifier).retry(),
+                    icon: const Icon(Icons.refresh, size: 16),
+                    label: const Text(AppStrings.retry),
+                  ),
+                ],
+              ),
+            ] else if (resolved != null && resolved.isFallback) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const ValueKey('profile_reselect_location_button'),
+                  onPressed: () => _showSelectDiaPhuongSheet(null),
+                  icon: const Icon(Icons.edit_location_alt_outlined, size: 16),
+                  label: const Text(AppStrings.reselectLocationAction),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             SizedBox(
               height: 48,

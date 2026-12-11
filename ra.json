@@ -1,0 +1,53 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "procedureId": 30,
+        "localityId": 2385,
+        "localityName": "Phường Hải Châu",
+        "source": "database",
+        "status": "found",
+        "message": "Cơ quan cấp địa phương được ghép tên theo mẫu và chưa kiểm chứng địa chỉ; hãy xác nhận với cơ quan trước khi đến.",
+        "agencies": [
+            {
+                "id": 28,
+                "code": "auto:1:2385",
+                "name": "Công an phường Hải Châu",
+                "level": "xa",
+                "localityId": 2385,
+                "address": null,
+                "latitude": null,
+                "longitude": null,
+                "phone": null,
+                "email": null,
+                "website": null,
+                "workingHours": null,
+                "ticketHours": null,
+                "addressSource": "du_lieu_goc",
+                "verified": false,
+                "verifiedAt": null,
+                "notes": "Cơ quan phối hợp"
+            },
+            {
+                "id": 29,
+                "code": "auto:3:2385",
+                "name": "Ủy ban nhân dân phường Hải Châu",
+                "level": "xa",
+                "localityId": 2385,
+                "address": null,
+                "latitude": null,
+                "longitude": null,
+                "phone": null,
+                "email": null,
+                "website": null,
+                "workingHours": null,
+                "ticketHours": null,
+                "addressSource": "du_lieu_goc",
+                "verified": false,
+                "verifiedAt": null,
+                "notes": "Cơ quan thực hiện; Cơ quan có thẩm quyền"
+            }
+        ]
+    },
+    "timestamp": "2026-12-10T02:46:39.375077415Z"
+}

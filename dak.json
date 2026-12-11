@@ -1,0 +1,14 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": [
+        {
+            "id": 25,
+            "code": "66",
+            "name": "Tỉnh Đắk Lắk",
+            "level": "tinh",
+            "parentId": null
+        }
+    ],
+    "timestamp": "2026-12-09T16:14:42.263903913Z"
+}

@@ -17,6 +17,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 
 @SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:receiving;DB_CLOSE_DELAY=-1;MODE=MySQL",
         "integration.agency-lookup.provider=database"})
@@ -28,7 +31,7 @@ class ReceivingAgencyLookupTest {
     @Autowired TransactionTemplate tx;
 
     @Test
-    void returnsOnlyAddressesLinkedToProcedureInSelectedAreaAndItsChildren() throws Exception {
+    void returnsAgenciesLinkedToProcedureInSelectedAreaItsChildrenAndParentsEvenWithoutAddress() throws Exception {
         int[] ids = tx.execute(s -> {
             var p = procedure(ProcedureStatus.dang_dung);
             var other = procedure(ProcedureStatus.dang_dung);
@@ -40,14 +43,17 @@ class ReceivingAgencyLookupTest {
             agency(other, ward, "Không liên kết thủ tục", "Số 4, đường kiểm thử", true);
             return new int[]{p.getId(), province.getId(), ward.getId()};
         });
+        // Chọn tỉnh: lấy cơ quan của tỉnh + phường con, kể cả cơ quan chưa có địa chỉ; loại cơ quan ngoài khu vực.
         mvc.perform(get(path(ids[0])).param("localityId", ""+ids[1])).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("found"))
                 .andExpect(jsonPath("$.data.source").value("database"))
-                .andExpect(jsonPath("$.data.agencies.length()").value(2))
+                .andExpect(jsonPath("$.data.agencies.length()").value(3))
                 .andExpect(jsonPath("$.data.agencies[0].verified").value(true))
-                .andExpect(jsonPath("$.data.agencies[0].address").value("Số 1, đường kiểm thử, phường kiểm thử"));
+                .andExpect(jsonPath("$.data.agencies[0].address").value("Số 1, đường kiểm thử, phường kiểm thử"))
+                .andExpect(jsonPath("$.data.agencies[*].address", everyItem(not(matchesPattern("\\s*")))));
+        // Chọn phường: cơ quan của phường (đã xác minh + chưa có địa chỉ) và cơ quan của tỉnh cha; vẫn loại cơ quan ngoài khu vực.
         mvc.perform(get(path(ids[0])).param("localityId", ""+ids[2])).andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.agencies.length()").value(1));
+                .andExpect(jsonPath("$.data.agencies.length()").value(3));
         // Existing API remains compatible and can still resolve selected agency IDs.
         mvc.perform(get("/api/v1/procedures/"+ids[0])).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.agencies.length()").value(4));
