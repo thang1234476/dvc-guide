@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/providers/shared_preferences_provider.dart';
 import '../../../../core/services/url_launcher_service.dart';
 import '../../../../shared/enums/procedure_enums.dart';
@@ -14,9 +15,8 @@ import '../../../../shared/widgets/error_widget.dart';
 import '../../../../shared/widgets/section_card.dart';
 import '../../../../shared/widgets/skeleton_loading.dart';
 import '../../../../shared/widgets/status_chip.dart';
-import '../../../auth/data/repositories/auth_repository_provider.dart';
-import '../../../auth/domain/models/dia_phuong.dart';
 import '../../../auth/presentation/viewmodels/auth_controller.dart';
+import '../../../catalog/presentation/providers/locality_providers.dart';
 import '../../../feedback/data/repositories/gop_y_repository_provider.dart';
 import '../../../my_cases/data/models/my_case_models.dart';
 import '../../../my_cases/data/repositories/my_cases_repository_provider.dart';
@@ -45,7 +45,6 @@ class FindAgencyScreen extends ConsumerStatefulWidget {
 
 class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
   int? _selectedDiaPhuongId;
-  List<DiaPhuong> _diaPhuongList = [];
   List<CoQuan> _agencies = [];
 
   bool _isLoadingInitial = true;
@@ -74,25 +73,23 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
     try {
       final procRepo = ref.read(procedureRepositoryProvider);
       final casesRepo = ref.read(myCasesRepositoryProvider);
-      final authRepo = ref.read(authRepositoryProvider);
       final prefs = ref.read(sharedPreferencesProvider);
 
       final results = await Future.wait([
         procRepo.getProcedureDetail(widget.thuTucId),
         casesRepo.getCaseById(widget.caseId),
-        authRepo.getDiaPhuongList(),
       ]);
-      if (!mounted || ref.read(authControllerProvider).user?.id != owner) return;
+      if (!mounted || ref.read(authControllerProvider).user?.id != owner) {
+        return;
+      }
 
       _procedure = results[0] as ThuTucDetail?;
       _caseItem = results[1] as HoSoCuaToi?;
-      _diaPhuongList = results[2] as List<DiaPhuong>;
 
       final authState = ref.read(authControllerProvider);
       final initialDpId = CaseLocalityPreferences(prefs).resolve(
         userId: owner,
         caseId: widget.caseId,
-        validIds: _diaPhuongList.map((d) => d.id).toSet(),
         profileLocalityId: authState.user?.diaPhuongId,
       );
 
@@ -129,7 +126,8 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
         thuTucId: widget.thuTucId,
         diaPhuongId: diaPhuongId,
       );
-      if (mounted && generation == _lookupGeneration &&
+      if (mounted &&
+          generation == _lookupGeneration &&
           ref.read(authControllerProvider).user?.id == owner &&
           _selectedDiaPhuongId == diaPhuongId) {
         setState(() {
@@ -138,7 +136,8 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
         });
       }
     } catch (e) {
-      if (mounted && generation == _lookupGeneration &&
+      if (mounted &&
+          generation == _lookupGeneration &&
           ref.read(authControllerProvider).user?.id == owner &&
           _selectedDiaPhuongId == diaPhuongId) {
         setState(() {
@@ -149,12 +148,13 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
     }
   }
 
-  void _openLocationPicker() {
+  void _openLocationPicker({int? initialProvinceId}) {
     DiaPhuongPickerSheet.show(
       context,
-      list: _diaPhuongList,
       selectedId: _selectedDiaPhuongId,
-      onSelected: (newId) async {
+      initialProvinceId: initialProvinceId,
+      onSelected: (selection) async {
+        final newId = selection?.id;
         ++_lookupGeneration;
         setState(() {
           _selectedDiaPhuongId = newId;
@@ -164,15 +164,22 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
         });
         final prefs = ref.read(sharedPreferencesProvider);
         try {
-          await CaseLocalityPreferences(prefs).save(_ownerId, widget.caseId, newId);
+          await CaseLocalityPreferences(
+            prefs,
+          ).save(_ownerId, widget.caseId, newId);
         } catch (_) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Chưa nhớ được địa phương trên thiết bị. Lựa chọn vẫn dùng được trong lần tìm này.'),
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Chưa nhớ được địa phương trên thiết bị. Lựa chọn vẫn dùng được trong lần tìm này.',
+                ),
+              ),
+            );
           }
         }
-        if (!mounted || _selectedDiaPhuongId != newId ||
+        if (!mounted ||
+            _selectedDiaPhuongId != newId ||
             ref.read(authControllerProvider).user?.id != _ownerId) {
           return;
         }
@@ -193,12 +200,22 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
     }
   }
 
-  Future<void> _handleOpenMap(CoQuan cq) async {
+  Future<void> _handleOpenMap(CoQuan cq, {String? areaHint}) async {
     String mapUrl;
     if (cq.viDo != null && cq.kinhDo != null) {
-      mapUrl = 'https://www.google.com/maps/search/?api=1&query=${cq.viDo},${cq.kinhDo}';
+      mapUrl =
+          'https://www.google.com/maps/search/?api=1&query=${cq.viDo},${cq.kinhDo}';
     } else if (cq.diaChi != null && cq.diaChi!.trim().isNotEmpty) {
-      mapUrl = 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(cq.diaChi!)}';
+      final text = cq.nguonDiaChi == NguonDiaChi.ai
+          ? '${cq.ten}, ${cq.diaChi!}'
+          : cq.diaChi!;
+      mapUrl =
+          'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(text)}';
+    } else if (areaHint != null && areaHint.isNotEmpty) {
+      // Chưa có địa chỉ: tìm theo tên cơ quan + tỉnh/thành để Google Maps tự tìm.
+      final query = '${cq.ten}, $areaHint';
+      mapUrl =
+          'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query)}';
     } else {
       return;
     }
@@ -213,7 +230,8 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
       return;
     }
 
-    final isExample = uri.host.contains('example.com') || mapUrl.contains('example.com');
+    final isExample =
+        uri.host.contains('example.com') || mapUrl.contains('example.com');
     if (isExample) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -253,7 +271,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(AppStrings.unselectSubmissionPlaceSuccess)),
+          const SnackBar(
+            content: Text(AppStrings.unselectSubmissionPlaceSuccess),
+          ),
         );
       }
     } else {
@@ -267,7 +287,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(AppStrings.selectSubmissionPlaceSuccess)),
+          const SnackBar(
+            content: Text(AppStrings.selectSubmissionPlaceSuccess),
+          ),
         );
         if (widget.from == 'case') {
           context.pop();
@@ -291,7 +313,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
           thuTucId: widget.thuTucId,
           onSubmit: (reason, note) async {
             final content = note.isNotEmpty ? '$reason: $note' : reason;
-            await ref.read(gopYRepositoryProvider).submit(
+            await ref
+                .read(gopYRepositoryProvider)
+                .submit(
                   loai: LoaiGopY.saiDiaChi,
                   coQuanId: cq.id,
                   thuTucId: widget.thuTucId,
@@ -339,21 +363,29 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
       );
     }
 
-    // Find current location display name
-    DiaPhuong? currentDiaPhuong;
-    if (_selectedDiaPhuongId != null) {
-      for (final dp in _diaPhuongList) {
-        if (dp.id == _selectedDiaPhuongId) {
-          currentDiaPhuong = dp;
-          break;
-        }
-      }
-    }
+    final provincesAsync = ref.watch(provincesProvider);
+    final resolvedAsync = ref.watch(
+      resolvedLocalityProvider(_selectedDiaPhuongId),
+    );
+    final isLocalityLoading =
+        (provincesAsync.isLoading && !provincesAsync.hasValue) ||
+        (resolvedAsync.isLoading && !resolvedAsync.hasValue);
+    final localityError = resolvedAsync.hasError
+        ? resolvedAsync.error
+        : (provincesAsync.hasError && !provincesAsync.hasValue
+              ? provincesAsync.error
+              : null);
+    final resolvedLocality = resolvedAsync.valueOrNull;
 
     final isIntendedSlot = widget.slot == 'du_dinh';
     final currentSelectedAgencyId = isIntendedSlot
         ? _caseItem?.coQuanDuDinhId
         : _caseItem?.coQuanThucTeId;
+
+    // Tên tỉnh/thành (phần sau dấu phẩy cuối của nhãn), dùng làm gợi ý tìm bản đồ.
+    final areaHint = (resolvedLocality != null && !resolvedLocality.isFallback)
+        ? resolvedLocality.label.split(',').last.trim()
+        : null;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -446,7 +478,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
               // ── Ô chọn địa phương ──────────────────────────────────────────
               InkWell(
                 key: const ValueKey('find_agency_location_picker'),
-                onTap: _openLocationPicker,
+                onTap: () => _openLocationPicker(
+                  initialProvinceId: resolvedLocality?.provinceId,
+                ),
                 borderRadius: BorderRadius.circular(12),
                 child: InputDecorator(
                   decoration: InputDecoration(
@@ -457,19 +491,83 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text(
-                    currentDiaPhuong != null
-                        ? currentDiaPhuong.ten
-                        : AppStrings.locationNotSelected,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: currentDiaPhuong != null
-                          ? theme.colorScheme.onSurface
-                          : theme.colorScheme.onSurfaceVariant,
-                      fontWeight: currentDiaPhuong != null ? FontWeight.w600 : null,
-                    ),
-                  ),
+                  child: isLocalityLoading
+                      ? Row(
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                AppStrings.loadingLocations,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          resolvedLocality != null
+                              ? resolvedLocality.label
+                              : (localityError != null
+                                    ? AppStrings.errorOccurred
+                                    : AppStrings.locationNotSelected),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: resolvedLocality != null
+                                ? theme.colorScheme.onSurface
+                                : (localityError != null
+                                      ? theme.colorScheme.error
+                                      : theme.colorScheme.onSurfaceVariant),
+                            fontWeight: resolvedLocality != null
+                                ? FontWeight.w600
+                                : null,
+                          ),
+                        ),
                 ),
               ),
+              if (localityError != null) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        localityError is AppException
+                            ? localityError.message
+                            : localityError.toString(),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      key: const ValueKey('find_agency_locality_retry_button'),
+                      onPressed: () =>
+                          ref.read(provincesProvider.notifier).retry(),
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text(AppStrings.retry),
+                    ),
+                  ],
+                ),
+              ] else if (resolvedLocality != null &&
+                  resolvedLocality.isFallback) ...[
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const ValueKey('find_agency_reselect_location_button'),
+                    onPressed: () => _openLocationPicker(),
+                    icon: const Icon(
+                      Icons.edit_location_alt_outlined,
+                      size: 16,
+                    ),
+                    label: const Text(AppStrings.reselectLocationAction),
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
 
               // ── Content Area: Prompt / Loading / Error / Empty / List ────────
@@ -480,7 +578,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primaryContainer.withAlpha(60),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: theme.colorScheme.primary.withAlpha(60)),
+                    border: Border.all(
+                      color: theme.colorScheme.primary.withAlpha(60),
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -511,12 +611,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                   ),
                 ),
               ] else if (_isLoadingAgencies) ...[
-                const Column(
-                  children: [
-                    SkeletonCard(),
-                    SkeletonCard(),
-                  ],
-                ),
+                const Column(children: [SkeletonCard(), SkeletonCard()]),
               ] else if (_error != null) ...[
                 AppErrorWidget(
                   message: _error!,
@@ -527,7 +622,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withAlpha(80),
+                    color: theme.colorScheme.surfaceContainerHighest.withAlpha(
+                      80,
+                    ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
@@ -571,7 +668,8 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                 ..._agencies.map((cq) {
                   final isCurrentlySelected = currentSelectedAgencyId == cq.id;
                   final hasCoordinates = cq.viDo != null && cq.kinhDo != null;
-                  final hasAddress = cq.diaChi != null && cq.diaChi!.trim().isNotEmpty;
+                  final hasAddress =
+                      cq.diaChi != null && cq.diaChi!.trim().isNotEmpty;
                   final canOpenMap = hasCoordinates || hasAddress;
 
                   return _buildAgencyCard(
@@ -580,6 +678,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                     cq,
                     isCurrentlySelected: isCurrentlySelected,
                     canOpenMap: canOpenMap,
+                    areaHint: areaHint,
                   );
                 }),
               ],
@@ -590,7 +689,9 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
+                  color: theme.colorScheme.surfaceContainerHighest.withAlpha(
+                    120,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: theme.colorScheme.outlineVariant),
                 ),
@@ -629,7 +730,12 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
     CoQuan cq, {
     required bool isCurrentlySelected,
     required bool canOpenMap,
+    String? areaHint,
   }) {
+    // Cơ quan trung ương không có địa chỉ (nhãn chung) thì không có gì để tìm trên bản đồ.
+    final isCentral = '${cq.cap}'.toLowerCase().contains('trung');
+    final canSearchByName = !canOpenMap && !isCentral && areaHint != null;
+
     return SectionCard(
       margin: const EdgeInsets.only(bottom: 8),
       child: Column(
@@ -657,7 +763,10 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
               if (isCurrentlySelected) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.successContainer,
                     borderRadius: BorderRadius.circular(8),
@@ -699,10 +808,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
-                    cq.diaChi!,
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  child: Text(cq.diaChi!, style: theme.textTheme.bodyMedium),
                 ),
               ],
             ),
@@ -776,9 +882,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                 onPressed: () => _handleCopyAddress(cq.diaChi),
                 icon: const Icon(Icons.copy_rounded, size: 16),
                 label: const Text(AppStrings.copyAddress),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                ),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
               ),
 
               // 2. Mở bản đồ / Chỉ đường (ẩn nếu thiếu cả tọa độ và địa chỉ)
@@ -792,17 +896,31 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                     minimumSize: const Size(0, 48),
                   ),
                 ),
-
+              // 2b. Chưa có địa chỉ: tìm theo tên cơ quan trên Google Maps
+              if (canSearchByName)
+                OutlinedButton.icon(
+                  key: ValueKey('search_map_${cq.id}'),
+                  onPressed: () => _handleOpenMap(cq, areaHint: areaHint),
+                  icon: const Icon(Icons.travel_explore, size: 16),
+                  label: const Text('Tìm trên Google Maps'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                ),
               // 3. Chọn làm nơi nộp / Bỏ chọn
               FilledButton.icon(
                 key: ValueKey('select_submission_place_${cq.id}'),
                 onPressed: () => _handleSelectAgency(cq, isCurrentlySelected),
                 icon: Icon(
-                  isCurrentlySelected ? Icons.clear_rounded : Icons.check_circle_outline,
+                  isCurrentlySelected
+                      ? Icons.clear_rounded
+                      : Icons.check_circle_outline,
                   size: 16,
                 ),
                 label: Text(
-                  isCurrentlySelected ? AppStrings.unselectAction : AppStrings.selectAsSubmissionPlace,
+                  isCurrentlySelected
+                      ? AppStrings.unselectAction
+                      : AppStrings.selectAsSubmissionPlace,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -830,9 +948,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
                   AppStrings.reportWrongAddress,
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                ),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
               ),
             ],
           ),
@@ -892,7 +1008,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
               color: AppColors.success,
             ),
             const SizedBox(width: 4),
-                        Flexible(
+            Flexible(
               child: Text(
                 '${AppStrings.verifiedBadge}$dateText',
                 maxLines: 2,
@@ -924,7 +1040,7 @@ class _FindAgencyScreenState extends ConsumerState<FindAgencyScreen> {
             color: theme.colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: 4),
-                    Flexible(
+          Flexible(
             child: Text(
               AppStrings.referenceInfoBadge,
               maxLines: 2,
@@ -955,7 +1071,8 @@ class _ReportWrongAddressSheet extends StatefulWidget {
   });
 
   @override
-  State<_ReportWrongAddressSheet> createState() => _ReportWrongAddressSheetState();
+  State<_ReportWrongAddressSheet> createState() =>
+      _ReportWrongAddressSheetState();
 }
 
 class _ReportWrongAddressSheetState extends State<_ReportWrongAddressSheet> {
@@ -1042,7 +1159,7 @@ class _ReportWrongAddressSheetState extends State<_ReportWrongAddressSheet> {
                 ),
               ),
               const SizedBox(height: 8),
-                            RadioGroup<String>(
+              RadioGroup<String>(
                 groupValue: _selectedReason,
                 onChanged: (v) {
                   if (v != null) setState(() => _selectedReason = v);

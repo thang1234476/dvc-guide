@@ -1,0 +1,14 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": [
+        {
+            "id": 21,
+            "code": "48",
+            "name": "Thành phố Đà Nẵng",
+            "level": "tinh",
+            "parentId": null
+        }
+    ],
+    "timestamp": "2026-12-09T16:12:03.253479716Z"
+}

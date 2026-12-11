@@ -446,8 +446,15 @@ class AppStrings {
   static const String locationNotSelected = 'Chưa chọn địa phương';
   static const String locationClear = 'Không chọn địa phương';
   static const String selectLocationTitle = 'Chọn tỉnh / thành phố';
+  static const String selectCommuneTitle = 'Chọn xã / phường / đặc khu';
   static const String searchLocationHint = 'Tìm kiếm tỉnh, thành phố...';
+  static const String searchCommuneHint = 'Tìm kiếm xã, phường, đặc khu...';
   static const String noLocationFound = 'Không tìm thấy địa phương phù hợp';
+  static const String selectWholeProvincePrefix = 'Chọn toàn';
+  static const String selectedLocationFallback = 'Địa phương đã chọn';
+  static const String reselectLocationAction = 'Chọn lại';
+  static const String loadingLocations = 'Đang tải danh sách địa phương...';
+  static const String backToProvincesAction = 'Chọn tỉnh khác';
   static const String saveChangesButton = 'Lưu thay đổi';
   static const String profileUpdatedSuccess = 'Đã cập nhật thông tin thành công';
   static const String securitySectionTitle = 'Bảo mật & Đăng nhập';

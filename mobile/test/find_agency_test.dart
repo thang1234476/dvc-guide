@@ -470,8 +470,7 @@ void main() {
       await tester.ensureVisible(option2);
       await tester.pump();
       await tester.tap(option2);
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
       // Only this dossier's locality is saved, independently of the profile.
       expect(CaseLocalityPreferences(prefs).resolve(userId: null, caseId: 'case-001', validIds: {1, 2}), 2);

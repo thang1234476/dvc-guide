@@ -163,6 +163,8 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('location_option_2')));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(find.byKey(const ValueKey('location_option_2')));
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(procedures.requests, [1, 2]);
       procedures.pending[2]!.complete([_agency(2)]);

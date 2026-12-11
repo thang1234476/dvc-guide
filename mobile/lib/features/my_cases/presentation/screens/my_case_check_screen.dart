@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:dvc_guide_mobile/app/router/app_router.dart';
 import 'package:dvc_guide_mobile/core/constants/app_strings.dart';
 import 'package:dvc_guide_mobile/core/services/url_launcher_service.dart';
 import 'package:dvc_guide_mobile/features/my_cases/data/models/my_case_models.dart';
@@ -535,9 +533,7 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
               decoration: BoxDecoration(
                 color: AppColors.infoBannerBackground,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.goldBorder.withAlpha(120),
-                ),
+                border: Border.all(color: AppColors.goldBorder.withAlpha(120)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,80 +761,85 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
         intensity: AppBackgroundIntensity.subtle,
         child: SafeArea(
           child: SingleChildScrollView(
-          padding: isWideWeb
-              ? const EdgeInsets.fromLTRB(24, 12, 24, 40)
-              : const EdgeInsets.only(bottom: 40),
-          child: isWideWeb
-              ? wideBody
-              : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // ── 1. Thẻ xác định trường hợp của bạn (nếu có >= 2 trường hợp) ───
-              _buildDetermineCaseCard(context, caseItem, procedure, notifier),
-
-              // ── 2. Thẻ tổng hợp tiến độ & thống kê ────────────────────────
-              summaryCard(
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              ),
-
-              // ── 3. Danh sách giấy tờ theo nhóm ─────────────────────────────
-              for (final entry in groupedPapers.entries) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                  child: Text(
-                    entry.key,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-                SectionCard(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
+            padding: isWideWeb
+                ? const EdgeInsets.fromLTRB(24, 12, 24, 40)
+                : const EdgeInsets.only(bottom: 40),
+            child: isWideWeb
+                ? wideBody
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (int i = 0; i < entry.value.length; i++) ...[
-                        if (i > 0) const Divider(height: 24),
-                        _buildPaperItem(
-                          context,
-                          caseItem,
-                          entry.value[i],
-                          caseItem.checklist[entry.value[i].id] ??
-                              TrangThaiGiayTo.chuaRo,
-                          notifier,
+                      // ── 1. Thẻ xác định trường hợp của bạn (nếu có >= 2 trường hợp) ───
+                      _buildDetermineCaseCard(
+                        context,
+                        caseItem,
+                        procedure,
+                        notifier,
+                      ),
+
+                      // ── 2. Thẻ tổng hợp tiến độ & thống kê ────────────────────────
+                      summaryCard(
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      ),
+
+                      // ── 3. Danh sách giấy tờ theo nhóm ─────────────────────────────
+                      for (final entry in groupedPapers.entries) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                          child: Text(
+                            entry.key,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                        SectionCard(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              for (int i = 0; i < entry.value.length; i++) ...[
+                                if (i > 0) const Divider(height: 24),
+                                _buildPaperItem(
+                                  context,
+                                  caseItem,
+                                  entry.value[i],
+                                  caseItem.checklist[entry.value[i].id] ??
+                                      TrangThaiGiayTo.chuaRo,
+                                  notifier,
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ],
+
+                      // ── 4. Mục Giấy tờ còn thiếu ở cuối trang ──────────────────────
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          AppStrings.missingPapersTitle,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      missingCard(
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      ),
                     ],
                   ),
-                ),
-              ],
-
-              // ── 4. Mục Giấy tờ còn thiếu ở cuối trang ──────────────────────
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  AppStrings.missingPapersTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              missingCard(
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              ),
-            ],
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildStatBox(
     BuildContext context, {
@@ -945,13 +946,13 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
           ),
         ],
 
-        // Nút "Tải biểu mẫu" (CHỈ hiện khi có đường dẫn thật) & Nút "Hỏi trợ lý"
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (hasRealForm)
+        // Nút "Tải biểu mẫu" (chỉ hiện khi có đường dẫn thật)
+        if (hasRealForm) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               FilledButton.tonalIcon(
                 onPressed: () =>
                     _onDownloadFormPressed(context, paper.bieuMau!),
@@ -959,26 +960,9 @@ class _MyCaseCheckScreenState extends ConsumerState<MyCaseCheckScreen> {
                 label: const Text(AppStrings.downloadTemplateAction),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               ),
-            OutlinedButton.icon(
-              onPressed: () {
-                context.go(
-                  AppRoutes.chat,
-                  extra: {
-                    'maThuTuc': caseItem.thuTuc.maThuTuc,
-                    'tenGiayTo': paper.tenGiayTo,
-                    'thanhPhanHoSoId': paper.id,
-                    'truongHopId': caseItem.truongHopId,
-                    'initialQuestion':
-                        "Giấy tờ '${paper.tenGiayTo}' là gì và cần chuẩn bị thế nào?",
-                  },
-                );
-              },
-              icon: const Icon(Icons.smart_toy_outlined, size: 16),
-              label: const Text(AppStrings.askAssistantAction),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
 
         // Web (lưới 2 cột): đẩy cụm chọn trạng thái xuống đáy để các thẻ cùng hàng thẳng hàng.
         if (fillHeight) const Spacer(),
